@@ -14,10 +14,11 @@ from typing import Any
 from rag_system.cli.core_cmds import _apply_structural_fixes
 from rag_system.config import DEEPSEEK_API_KEY, PROJECT_ROOT
 from rag_system.embedding.embedder import Embedder
-from rag_system.generation.auditor import AuditResult, audit_script
+from rag_system.generation.auditor import AuditResult, _extract_script_body, audit_script
 from rag_system.generation.docx_formatter import format_script_to_docx
 from rag_system.generation.douyin_filter import filter_prohibited, reduce_filler_phrases, strip_huazi
 from rag_system.generation.generator import Generator
+from rag_system.generation.glossary import ECOMMERCE_SMELL, FAKE_CASUAL_MARKERS, FORBIDDEN_WORDS
 from rag_system.generation.xlsx_formatter import format_storyboard_to_xlsx
 from rag_system.packs import get_pack_registry
 from rag_system.retrieval.retriever import Retriever
@@ -158,6 +159,31 @@ def compute_composite_quality_score(audit_res: AuditResult) -> dict[str, Any]:
     }
 
 
+def extract_flagged_phrases(script_text: str) -> list[dict[str, str]]:
+    """Pinpoint exact offending words in voiceover body for inline UI highlighting."""
+    body = _extract_script_body(script_text)
+    flagged: list[dict[str, str]] = []
+    seen: set[str] = set()
+
+    for w in FORBIDDEN_WORDS:
+        if w in body and w not in seen:
+            flagged.append({"phrase": w, "kind": "AI八股 / 禁用词", "level": "error"})
+            seen.add(w)
+    for w in FAKE_CASUAL_MARKERS:
+        if w in body and w not in seen:
+            flagged.append({"phrase": w, "kind": "廉价口头禅", "level": "warn"})
+            seen.add(w)
+    for w in ECOMMERCE_SMELL:
+        if w in body and w not in seen:
+            flagged.append({"phrase": w, "kind": "电商软广腔", "level": "warn"})
+            seen.add(w)
+    for m in re.findall(r"\d{2,5}\s*元", body):
+        if m not in seen:
+            flagged.append({"phrase": m, "kind": "价格应移入花字", "level": "error"})
+            seen.add(m)
+    return flagged
+
+
 def audit_and_refine_script(
     script_text: str,
     key_points: str = "",
@@ -176,15 +202,57 @@ def audit_and_refine_script(
             applied_fixes.append(f"合规与极限词替换 {len(changes)} 处")
         filtered2, removals = reduce_filler_phrases(filtered)
         if removals:
-            applied_fixes.append(f"剔除口头禅填充词 {removals} 处")
+            applied_fixes.append(f"剔除口头禅与AI连接词 {removals} 处")
         cleaned = re.sub(r"[（(]花字[：:][^）)]*[）)]", "", filtered2)
         if cleaned != filtered2:
             applied_fixes.append("剥离行内冗余花字括号")
 
+        # Always scrub remaining e-commerce smell & forbidden AI adjectives
+        direct_swaps = {
+            "全新升级": "这一代改进", "震撼上市": "刚发布", "重磅来袭": "刚推出",
+            "匠心打造": "打磨得", "精心设计": "专门设计", "颠覆想象": "超出预期",
+            "超越期待": "表现扎实", "前所未有的体验": "很顺手的体验", "为用户带来": "实际用起来有",
+            "值得拥有": "值得放进备选", "不容错过": "可以重点关注", "无与伦比": "同档少见",
+            "颠覆性": "实质性", "改变生活": "省心不少", "非常出色": "表现扎实",
+            "出色": "扎实", "非常": "确实", "非凡": "亮眼", "赋能": "助力",
+            "全方位": "多维度", "一站式": "一套配齐", "沉浸式": "专注",
+        }
+        swap_hits = 0
+        for bad_w, good_w in direct_swaps.items():
+            if bad_w in cleaned:
+                cleaned = cleaned.replace(bad_w, good_w)
+                swap_hits += 1
+        if swap_hits:
+            applied_fixes.append(f"清理电商软广与AI形容词 {swap_hits} 处")
+
+        # Relocate inline voiceover prices ("售价只要399元" / "399元") into 花字 callout section
+        extracted_prices: list[str] = []
+        out_lines: list[str] = []
+        in_hz = False
+        for ln in cleaned.splitlines():
+            s = ln.strip()
+            if s.startswith(("花字：", "花字:")):
+                in_hz = True
+            if not in_hz and not s.startswith(("封面", "简介")):
+                found_p = re.findall(r"\d{2,5}\s*元", ln)
+                if found_p:
+                    extracted_prices.extend(found_p)
+                    ln = re.sub(r"(?:售价|价格)?(?:只要|仅需|才)?\s*\d{2,5}\s*元", "这个价位档", ln)
+            out_lines.append(ln)
+        if extracted_prices:
+            uniq_p = " / ".join(dict.fromkeys(p.replace(" ", "") for p in extracted_prices))
+            joined_out = "\n".join(out_lines)
+            if "花字：" in joined_out or "花字:" in joined_out:
+                joined_out = joined_out.rstrip() + f" | 参考价 {uniq_p}"
+            else:
+                joined_out = joined_out.rstrip() + f"\n\n花字：参考价 {uniq_p}"
+            cleaned = joined_out
+            applied_fixes.append(f"将口播具体价格 ({uniq_p}) 自动剥离至屏幕花字区")
+
         failed_names = [c["name"] for c in before_audit.checks if not c.get("passed")]
         if failed_names:
             cleaned = _apply_structural_fixes(cleaned, failed_names)
-            applied_fixes.append(f"针对未通过项执行结构精修 ({', '.join(failed_names[:4])})")
+            applied_fixes.append("优化口播句长呼吸节奏")
 
         working = cleaned
         after_audit = audit_script(working, key_points=key_points, duration_minutes=duration_minutes)
@@ -198,6 +266,7 @@ def audit_and_refine_script(
         "applied_fixes": applied_fixes,
         "before_score": before_metrics["overall_score"],
         "quality": after_metrics,
+        "flagged_phrases": extract_flagged_phrases(working),
     }
 
 
@@ -459,5 +528,6 @@ def run_content_pipeline(
         "applied_fixes": audit_bundle["applied_fixes"],
         "before_score": audit_bundle["before_score"],
         "quality": audit_bundle["quality"],
+        "flagged_phrases": audit_bundle["flagged_phrases"],
         "storyboard": storyboard,
     }
