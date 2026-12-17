@@ -36,6 +36,7 @@ from tests import test_template_adapter
 from tests import test_auditor
 from tests import test_parse_docx
 from tests import test_init_wizard
+from tests import test_v2_architecture
 
 MODULES = [
     ("test_config", test_config),
@@ -43,6 +44,7 @@ MODULES = [
     ("test_auditor", test_auditor),
     ("test_parse_docx", test_parse_docx),
     ("test_init_wizard", test_init_wizard),
+    ("test_v2_architecture", test_v2_architecture),
 ]
 
 

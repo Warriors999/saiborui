@@ -1,0 +1,48 @@
+id: "tutorial_guide"
+title: "实操教程与避坑攻略"
+subtitle: "适用 AI/软件工作流教学、职场技能、摄影剪辑、烹饪健身与生活攻略"
+speaking_rate_cpm: 280
+default_persona: "极简效率派"
+
+archetype_laws: |
+  ## 创作母体专项法则：实操教程与避坑攻略
+  1. **前 5 秒结果前置铁律**：第一镜必须直接亮出最终成品效果或踩坑前后的强烈对比，严禁“大家好今天教大家……”式废话寒暄铺垫。
+  2. **步骤动词化与零歧义**：核心正文按清晰步骤（第一步/第二步/关键一步）推进，每一步必须是观众能立刻照着做的具体动作指令，不能给“注意排版美观”这种空泛正确的废话。
+  3. **主动标出新手必踩的 1 个坑**：真正涨收藏的教程不是顺着念菜单，而是点破“90% 的人卡在这一步是因为没改这个默认设置”。
+  4. **配置项与快捷键进屏幕花字**：具体菜单路径、代码片段、参数数值全部单独列进花字，口播重点讲“为什么要这么设”。
+
+storyboard_preset:
+  dominant_shots: ["成品效果特写", "高清录屏/POV俯拍实操", "局部放大高亮框", "步骤总结收藏卡"]
+  pacing_target_sec: 2.6
+  lighting_default: "主灯:顶部大面积柔光漫射(无硬阴影干扰手部/桌面) | 辅灯:两侧均匀补光 | 色温:5600K"
+  audio_cue_focus: "步骤切换时的清脆翻页/按键确认音，结尾收藏卡片弹出时的轻快提示音"
+
+personas:
+  极简效率派:
+    description: "痛恨冗余流程的效率极客，只给最短路径与最高效解法。"
+    tone: "节奏明快、零废话、直奔结果，每句话都有操作含金量。"
+    style_notes: "3 秒展示成品 → 3 步核心操作 → 1 个高阶提效技巧收尾促收藏。"
+    hook_preference: "用时对比或一键搞定复杂难题的视觉冲击开场"
+    price_treatment: "优先标注免费/开源或最低成本方案"
+    signature: ""
+  手把手保姆级:
+    description: "极具同理心的实战导师，预判零基础新手每一个卡点并提前扫清。"
+    tone: "清晰笃定、条理分明、让人一听就觉得“我也能学会”。"
+    style_notes: "降低心理门槛开场 → 按顺序拆解关键动作 → 常见报错排雷。"
+    hook_preference: "打破“这东西很难”的畏难心理 + 成品展示开场"
+    price_treatment: "明确告知是否有隐藏门槛"
+    signature: ""
+  实战避坑指南:
+    description: "自己真金白银踩过无数坑后总结血泪经验的实战老手。"
+    tone: "真诚坦率、痛点精准、专治各种弯路与无效努力。"
+    style_notes: "先亮踩坑惨痛教训 → 给出验证过的正确姿势 → 总结判断清单。"
+    hook_preference: "“千万别再像我当初那样……”具体踩坑场景开场"
+    price_treatment: "重点提示省钱/省时间的避坑收益"
+    signature: ""
+
+legacy_persona_aliases: {}
+
+audit_weights:
+  ecommerce_smell_penalty: 1.2
+  selling_point_coverage_required: true
+  require_reservation_boundary: false

@@ -4,7 +4,7 @@ Two modes:
   1. archive: extract ALL annotations verbatim → JSON reference
   2. inject: apply annotations → rules_store + generate prompt context
 
-The lesson from 2026-06-17: regex can't capture D先生's natural-language
+The lesson from 2026-06-17: regex can't capture creator's natural-language
 annotations. Store raw verbatim and let the LLM interpret them directly.
 """
 
@@ -17,13 +17,13 @@ from datetime import datetime
 
 
 def extract_raw_annotations(docx_path: str) -> list[str]:
-    """Extract raw annotation lines from a D先生-annotated docx.
+    """Extract raw annotation lines from a 主创基准-annotated docx.
 
     Annotations appear as inline notes in the document body — lines that
     are NOT timestamped script content (e.g. not "[0-3s] ...") and NOT
     metadata (e.g. not "总时长：" or "制作备注").
 
-    Returns every annotation line as-is, preserving D先生's exact wording.
+    Returns every annotation line as-is, preserving creator's exact wording.
     """
     path = Path(docx_path)
     if not path.exists():
@@ -119,7 +119,7 @@ def load_annotation_context(max_items: int = 30) -> str:
     """Load recent raw annotations for injection into the generate prompt.
 
     Returns a formatted string ready for prompt injection, containing
-    D先生's verbatim corrections from the most recent feedback sessions.
+    creator's verbatim corrections from the most recent feedback sessions.
     """
     archive_dir = Path(__file__).resolve().parent.parent.parent / "output" / "topics" / "annotations"
     index_path = archive_dir / "_master_index.json"
@@ -154,7 +154,7 @@ def load_annotation_context(max_items: int = 30) -> str:
 
     # Format for prompt injection
     lines = [
-        "\n## D先生最新批注——这是硬约束，不是参考资料",
+        "\n## 创作者最新审稿批注——这是硬约束，不是参考资料",
         "",
         "以下是从最新批注中逐条提取的原文。你必须逐条遵守，不得违反：",
         "",
@@ -198,7 +198,7 @@ def process_feedback(docx_path: str) -> dict:
 
 
 def extract_topic_insights(annotations: list[str]) -> list[str]:
-    """Extract topic-selection-relevant insights from D先生's raw annotations.
+    """Extract topic-selection-relevant insights from creator's raw annotations.
 
     Filters annotations for patterns related to topic angle, audience targeting,
     type choice, or feasibility — things the topic pipeline should learn from.
@@ -226,10 +226,10 @@ def inject_to_topic_rules(annotations: list[str]):
         from rag_system.topics.rules_store import TopicRulesStore
         store = TopicRulesStore()
         for insight in insights[:10]:
-            store.add_anti_pattern(insight, source="D先生批注")
+            store.add_anti_pattern(insight, source="创作者批注")
         store._save()
         from rag_system.utils import logger
-        logger.info("Injected %d topic insights from D先生 feedback into rules store", len(insights))
+        logger.info("Injected %d topic insights from 主创基准 feedback into rules store", len(insights))
     except Exception as e:
         from rag_system.utils import logger
         logger.warning("Failed to inject topic insights: %s", e)

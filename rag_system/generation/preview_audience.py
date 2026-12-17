@@ -119,7 +119,7 @@ def run_audience_review(
         script: The full video script text to review.
         product_name: Name of the product being reviewed.
         category: Product category (keyboard, mouse, monitor, etc.).
-        persona: The script's content persona (e.g. "D先生").
+        persona: The script's content persona (e.g. "主创基准").
 
     Returns:
         A dict with keys: reviews, boring_timeline, top_action_items.

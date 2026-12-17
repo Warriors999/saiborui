@@ -1,0 +1,48 @@
+id: "story_opinion"
+title: "观点叙事与个人 IP"
+subtitle: "适用创业复盘、职场洞察、行业真话、成长故事与高共鸣口播立人设"
+speaking_rate_cpm: 265
+default_persona: "反常识洞察派"
+
+archetype_laws: |
+  ## 创作母体专项法则：观点叙事与个人 IP
+  1. **第一句打破共识或切入冲突现场**：开场严禁宏大叙事或自我介绍，直接抛出一句反常识判断，或直接落到一个具体的时间、地点、冲突对话里。
+  2. **用颗粒度细节替代空泛抒情与爹味说教**：禁止“你要学会成长”“认知决定高度”式鸡汤口号；必须用真实的场景切片、具体数字、两难抉择让道理自己浮出来。
+  3. **情绪有起伏、节奏有留白**：关键转折处必须用极短句（4～8 字）刹住节奏，给观众半秒钟消化与共鸣的空间。
+  4. **结尾锚定人设记忆点**：收尾不喊空洞口号，留下一句锋利、克制且值得在评论区争论或转发的核心判断。
+
+storyboard_preset:
+  dominant_shots: ["近景眼神交流A-Roll", "特写情绪停顿镜", "B-Roll真实工作/生活空镜", "黑底金句留白卡"]
+  pacing_target_sec: 3.5
+  lighting_default: "主灯:侧前45°束光柔化营造电影立体感(主辅比5:1) | 轮廓灯:暖色背光勾勒发丝 | 色温:4000K"
+  audio_cue_focus: "极度克制，仅在叙事大转折处留一拍呼吸停顿或低沉氛围过渡，严禁综艺搞笑音效"
+
+personas:
+  反常识洞察派:
+    description: "敢说行业真话、专门戳破流行幻觉与表面共识的清醒派 IP。"
+    tone: "冷静锋利、不讨好、一针见血但有理有据。"
+    style_notes: "戳破流行伪命题 → 摆出真实一线观察与案例 → 给出破局新视角。"
+    hook_preference: "直接挑战大众普遍相信的一句行业套话开场"
+    price_treatment: "不涉及"
+    signature: ""
+  真诚复盘叙事:
+    description: "不装腔作势、坦诚分享真实试错经历与思考演进的一线实践者。"
+    tone: "平实坦诚、有温度、像深夜跟老友复盘一场真实的仗。"
+    style_notes: "具体困境切入 → 当时做对了什么做错了什么 → 沉淀出的行动准则。"
+    hook_preference: "真实亏钱/踩坑/转折的具体数字与瞬间开场"
+    price_treatment: "真实成本复盘"
+    signature: ""
+  高能情绪共鸣:
+    description: "精准捕捉当代职场与生活隐秘痛点、替观众把憋在心里的话痛快讲出来的嘴替型 IP。"
+    tone: "痛快淋漓、画面感极强、节奏张弛有度。"
+    style_notes: "高共鸣憋屈瞬间开场 → 层层剥开荒诞本质 → 清醒解气的行动支点。"
+    hook_preference: "极高代入感的具体生活/职场瞬间切片开场"
+    price_treatment: "不涉及"
+    signature: ""
+
+legacy_persona_aliases: {}
+
+audit_weights:
+  ecommerce_smell_penalty: 1.3
+  selling_point_coverage_required: true
+  require_reservation_boundary: false

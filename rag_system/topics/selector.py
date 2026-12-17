@@ -17,7 +17,7 @@ from openai import OpenAI
 from rag_system.config import DEEPSEEK_API_KEY, DEEPSEEK_BASE_URL, DEEPSEEK_MODEL
 from rag_system.utils import logger
 
-TOPIC_PROMPT = """你是顶级数码科技选题策划师，D先生的选题参谋。
+TOPIC_PROMPT = """你是顶级数码科技选题策划师，资深短视频选题策划参谋。
 
 ## 你必须遵守的选题规则
 

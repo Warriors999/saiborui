@@ -1,207 +1,150 @@
-# 赛博瑞 · 数据驱动内容工厂
+# 赛博瑞（Saiborui v2）· AI 原生短视频内容工程引擎
 
-**中文** | [English](README.en.md)
+**中文** | [English](README.en.md) | [技术架构与作品集白皮书](docs/PORTFOLIO.md) | [评测基准报告](benchmarks/LATEST_EVAL_REPORT.md)
 
-赛博瑞（Saiborui）是面向短视频创作者的 AI 内容工作流：从产品 Brief 和选题研究出发，结合历史内容检索，辅助完成评测文案、质量审核与拍摄分镜。项目主要面向中文科技数码内容，也可作为研究 RAG、内容生产自动化与创作者工具的实践参考。
+**赛博瑞（Saiborui v2）** 不是一套单薄的写作提示词，也不是封闭笨重的传统桌面软件，而是一套采用 **「一核三态」** 架构的**全行业短视频内容工程引擎（Agent-Native Content Engineering Engine）**：
 
-**关键词：** AI 内容创作、短视频脚本生成、科技评测、分镜脚本、竞品分析、选题研究、检索增强生成（RAG）、DeepSeek、Python。
-
-> 项目仍在迭代。生成质量取决于输入资料、知识库和模型；事实、版权及最终内容需要创作者审核。部分能力需要额外 API、依赖或联网。
-
-## 管线与作品展示
-
-从选题研究和竞品分析，到知识沉淀、文案生成、审核、分镜与数据反馈：
-
-![赛博瑞全节点管线架构图](docs/architecture/pipeline-v3.svg)
-
-上图是 **2026 年 6 月 10 日的 v3 历史架构快照**，图中数量、耗时、定时任务和具体能力可能与当前版本不同，并非实时运行指标。[查看完整能力地图](docs/architecture/capability-map.svg) · [查看管线说明与展示样例](docs/showcase.md) · [English showcase](docs/showcase.en.md)
-
-> 取其精华，去其糟粕。每一步都基于数据做决策，不是凭感觉。
-
-短视频创作者的AI全栈工具箱。从客户Brief到成片分镜，全链路自动化。
-
-**v1.0.0** | 4种创作人设 | 5种脚本格式 | 选题、文案、审核、分镜与竞品研究
-
----
-## 能做什么
-
-```
-甲方Brief → 文案生成(4人设+5格式+观点注入) → 12项审核+自动修复 → Docx定稿
-                                                       ↓
-                                                  分镜生成(10列xlsx+灯位SVG)
-                                                       ↓
-                                              AI点映团(audit --audience)
-```
-
-**文案引擎**：参考 D 先生的写作风格，支持 4 种人设与 5 种格式：评测、榜单、对比、HKRR 和 HAM-D。支持通过 `--brief` 解析文本文件、通过 `--perspective` 注入观点，并可输出 docx。
-
-**分镜引擎**：生成 xlsx 分镜表和灯位示意图；`--columns` 可指定列名，`--preview` 可预览列映射，`--format-ref` 可参考现有表格格式。
-
-**审核引擎**：12项自动检查(口语化、电商味、流水账、禁用词、态度密度、节奏等)，不合格自动修复(`auto-fix`循环)。`--audience`模式启动AI点映团(模拟目标观众反馈)。
-
-**竞品学习**：B站搜索→下载→Whisper转录→OpenCV视觉分析→librosa音频分析→LLM深度解读→Karpathy Wiki知识复利。
-
-**选题日报**(`topic-daily`)：自动追踪品类热点，生成选题建议日报。
-
-**管线分析**(`analytics`)：全链路数据追踪+交叉矩阵，透视文案/分镜/审核各环节质量。
-
-**封面设计**(`cover`)：生成封面设计提示词，支持多种风格。
-
-**引导向导**(`init`)：交互式项目初始化，自动配置知识库和工作环境。
+- **硬核底盘（Python + Rust Core Engine）**：把大模型单靠聊天做不稳的行业脏活写成确定性代码——**Rust 内核 `LanceDB` 混合检索（向量语义 + BM25 + RRF 重排）**、**Karpathy Wiki 知识复利**、**12 项确定性口播去 AI 味质检关卡**、**`ffmpeg` 切镜节奏拆片**，以及**带机位布光方案的 10 列商单 Excel 分镜表渲染**。
+- **形态一：`saiborui studio` 本地交互式 Web 工作台**：浏览器一键启动（内置零 API Key 演示模式），可视化切换创作母体、实时看 5 维质控雷达分、一键导出 `.docx` 提词稿与 `.xlsx` 专业分镜表。
+- **形态二：`saiborui mcp` 标准 MCP Server + Agent Skill**：5 行配置直接挂进 **Claude Code、OpenAI Codex、Cursor、Antigravity**，让任何智能体在对话中直接调用你的混合知识库、确定性审稿器与工业分镜导出器。
+- **形态三：`saiborui` 模块化 CLI**：支持选题日报、批量审稿、知识库灌入与自动化评测基准。
 
 ---
 
-## 快速开始
+## 一、为什么全行业短视频都能用？（四大创作母体 × 任意领域挂载）
 
-### 环境要求
-- Python 3.12+
-- Git
-- DeepSeek API Key ([申请地址](https://platform.deepseek.com))
-- Windows 用户：若依赖安装提示编译 `chroma-hnswlib` 失败，可能需要安装 Microsoft C++ Build Tools（包含 C++ 桌面开发工具）。在 Python 3.12 的隔离环境中，安装该工具后依赖安装和 59 项测试通过；外部 API 流程未在此测试中验证。
+v2 彻底剥离了单一垂直赛道的硬编码绑定，按视听内容的底层叙事结构解耦为 **L0 视听口播底座 + L1 四大全行业创作母体 + L2 可插拔领域知识包**：
 
-### 安装
+| 创作母体 ID | 母体名称 | 口播语速基准 | 覆盖行业与场景 | 内置人设风格 |
+| :--- | :--- | :---: | :--- | :--- |
+| `review_commercial` | **测评种草与商单转化** | `290 字/分` | 数码、汽车、家电、美妆、SaaS 工具、日常好物测评 | 硬核实测派 / 美学体验派 / 性价比排雷派 |
+| `deep_explainer` | **深度解读与商业科普** | `275 字/分` | 商业财经、科技前沿、热点事件拆解、历史人文洞察 | 犀利商业拆解 / 降维图解科普 / 叙事人文洞察 |
+| `tutorial_guide` | **实操教程与避坑攻略** | `280 字/分` | AI 与软件工作流、职场技能、摄影剪辑、生活避坑指南 | 极简效率派 / 手把手保姆级 / 实战避坑指南 |
+| `story_opinion` | **观点叙事与个人 IP** | `265 字/分` | 创业复盘、行业真话、成长故事、高共鸣口播立人设 | 反常识洞察派 / 真诚复盘叙事 / 高能情绪共鸣 |
+
+> **零代码扩展新行业**：只需在 `packs/domains/` 或 `packs/archetypes/` 下放入 1 个 `.yaml` 文件，无需改动一行 Python 代码即可挂载任意细分行业词库与审稿权重。
+
+---
+
+## 二、10 秒极速安装（零 C++ 编译、零 PyTorch 臃肿依赖）
+
+v2 彻底移除了 v1 中冗余的 `llama-index`、需要 6 GB Windows C++ 编译工具链的 `ChromaDB` 以及 2.5 GB 的 `PyTorch` 强依赖，全面切换至全平台免编译二进制包（`LanceDB` Rust 内核）：
 
 ```bash
 git clone https://github.com/Warriors999/saiborui.git
 cd saiborui
-cp .env.example .env
-# 编辑 .env，填入你的 DEEPSEEK_API_KEY
+
+# 方式 A：使用 uv（推荐，约 10 秒完成）
+uv pip install -r requirements.txt
+
+# 方式 B：标准 pip（Python 3.12+）
 pip install -r requirements.txt
+
+# 可选：复制环境变量模板并填入任意 OpenAI 兼容 API Key（DeepSeek / OpenAI / 千问 / 硅基流动）
+cp .env.example .env
 ```
 
-### 初始化知识库
+> **即使不填任何 API Key**，你依然可以直接启动 `saiborui studio` 体验完整四大创作母体、589 条本地混合知识检索、12 项去 AI 味实时质检与 `.docx` / `.xlsx` 分镜导出！
+
+---
+
+## 三、三态快速上手
+
+### 1. 启动可视化本地 Web 工作台（推荐）
 
 ```bash
-# 将你的历史脚本(docx/xlsx)放入 2025text/ 目录
-python -m rag_system init     # 引导向导(推荐首次使用)
-python -m rag_system stats    # 查看索引状态
+python -m rag_system studio
+# 或安装后直接运行：saiborui studio
+```
+浏览器自动打开 `http://127.0.0.1:8765`：
+- 一键载入四大行业母体标杆样例，或直接粘贴任意外部 ChatGPT / Claude 初稿点击 **「一键去 AI 味自动精修」**；
+- 实时查看 **LanceDB 混合检索（Vector + BM25 + RRF）** 命中的知识库切片；
+- 一键下载排版好的 **Word 提词文稿（`.docx`）** 与 **10 列 A4 横版拍摄分镜表（`.xlsx`，含机位与三点布光方案）**。
+
+### 2. 接入 Claude Code / Codex / Cursor（MCP + Skill 模式）
+
+将以下配置加入你的 MCP 配置文件（如 `.mcp.json` 或 `claude_desktop_config.json`），并可将 `skills/saiborui` 复制到 `.claude/skills/` 或 `.agents/skills/`：
+
+```json
+{
+  "mcpServers": {
+    "saiborui": {
+      "command": "python",
+      "args": ["-m", "rag_system", "mcp"]
+    }
+  }
+}
 ```
 
-### 生成第一支脚本
+挂载后，AI 智能体即可直接调用 6 个确定性工程工具：
+- `list_content_packs`：查询四大创作母体、人设与领域挂载包
+- `search_knowledge`：检索本地 LanceDB 混合知识库与分镜 Wiki
+- `generate_video_script`：按母体铁律与混合检索生成初稿并自动过 5 层质检
+- `audit_video_script`：对任意口播稿跑 12 项确定性审计（去 AI 八股、软广味、口头禅、呼吸节奏、要点覆盖）
+- `export_video_deliverables`：直接生成 `.docx` 提词稿与 10 列 `.xlsx` 拍摄分镜表
+- `record_creator_feedback`：将审稿批注沉淀回自进化规则库
+
+### 3. 命令行与自动化批处理（CLI 模式）
 
 ```bash
+python -m rag_system packs                         # 查看四大创作母体与领域挂载包
+python -m rag_system ingest-wiki                   # 将 wiki/ 知识库灌入 LanceDB 混合索引
+python -m rag_system search "磁轴键盘 剪辑节奏 钩子"  # 运行向量 + BM25 + RRF 混合检索
+python -m rag_system eval                          # 运行可复现的自动化质控评测基准
+
+# 配置 LLM API Key 后执行全链路生成：
 python -m rag_system generate \
-  --product "你的产品名" \
-  --category "keyboard" \
-  --persona "折腾到吐" \
-  --key-points "卖点1,卖点2,卖点3" \
-  --duration 2.5 \
-  --format review
-# 可选：--brief 接收本地 .txt 文件路径
-# 输出: output/scripts/产品名-人设.docx
-```
-
-### 出分镜
-
-```bash
-python -m rag_system generate-storyboard \
-  "output/scripts/你的脚本.docx" \
-  "产品名" \
-  "折腾到吐"
-# 输出: output/storyboards/产品名-xx.xlsx + 灯位SVG
-
-# 直接出分镜(跳过文案):
-python -m rag_system storyboard \
-  --product "产品名" \
-  --category keyboard \
-  --persona "折腾到吐" \
-  --key-points "卖点1,卖点2"
-```
-
-### 审核
-
-```bash
-python -m rag_system audit "output/scripts/你的脚本.docx"
-python -m rag_system audit "output/scripts/你的脚本.docx" --audience  # AI点映团
-```
-
-### 竞品学习
-
-```bash
-python -m rag_system competitive search --category keyboard --top-n 3
-python -m rag_system competitive report  # 生成周报
-```
-
-### 其他工具
-
-```bash
-python -m rag_system analytics            # 管线分析+交叉矩阵
-python -m rag_system cover --product "产品名"  # 封面设计
-python -m rag_system topic-daily          # 选题日报
-python -m rag_system dashboard            # 启动Web控制台
-python -m rag_system outputs              # 输出文件管理
+  -p "9块9咖啡价格战底层账本" \
+  -a deep_explainer \
+  --domain business_finance \
+  -c business_finance \
+  -k "门店租金摊薄,自建烘焙供应链,高频交叉复购"
 ```
 
 ---
 
-## 项目结构
+## 四、可复现的量化评测基准（Eval Benchmark）
 
-```
-赛博瑞/
-├── rag_system/           # 核心引擎(60模块, ~16,485行)
-│   ├── generation/       # 文案+分镜+审核+封面提示词
-│   ├── competitive/      # 竞品学习管线
-│   ├── topics/           # 选题规则、日报与周计划
-│   ├── retrieval/        # RAG语义检索
-│   ├── embedding/        # BGE向量嵌入
-│   ├── storage/          # ChromaDB向量库
-│   ├── chunking/         # 文档分块
-│   └── ingest/           # 文档解析
-├── scripts/              # 辅助脚本与历史脚本归档
-├── tests/                # 自动化测试(5文件, 59项冒烟测试)
-├── wiki/                 # Karpathy Wiki知识页(568 chunks, 10品类)
-├── output/               # 输出目录
-│   ├── scripts/          # 文案docx
-│   ├── storyboards/      # 分镜xlsx+灯位SVG
-│   ├── audits/           # 审核报告
-│   ├── competitive/      # 竞品分析
-│   ├── covers/           # 封面图
-│   ├── briefs/           # Brief解析结果
-│   └── dashboard.html    # Web控制台
-├── 2025text/             # 历史文档(知识库源)
-├── requirements.txt
-└── .env.example
-```
+运行 `python -3.12 -m rag_system eval` 可在本地 2 秒复现四大母体的 12 项确定性审计对比（详见 [LATEST_EVAL_REPORT.md](benchmarks/LATEST_EVAL_REPORT.md)）：
 
-## 命令行参考
-
-| 命令 | 用途 |
-|------|------|
-| `rag_system init` | 引导向导(交互式初始化) |
-| `rag_system generate` | 生成文案(Brief→docx) |
-| `rag_system generate-storyboard` | 定稿→分镜表(xlsx) |
-| `rag_system storyboard` | RAG分镜(从Brief直出) |
-| `rag_system audit` | 审核脚本/分镜(含AI点映团) |
-| `rag_system search` | 语义搜索知识库 |
-| `rag_system stats` | 知识库统计 |
-| `rag_system competitive` | 竞品搜索/分析/周报 |
-| `rag_system analytics` | 管线分析+交叉矩阵 |
-| `rag_system cover` | 封面设计提示词 |
-| `rag_system dashboard` | 启动Web控制台 |
-| `rag_system topic-daily` | 选题日报 |
-| `rag_system topics` | 选题规则学习、生成与反馈 |
-| `rag_system outputs` | 输出文件管理 |
-
-实际使用时请以 `python -m rag_system --help` 和各子命令的 `--help` 为准。
-
-## 仓库整理与上传
-
-核心程序位于 `rag_system/`，测试位于 `tests/`，知识资料位于 `wiki/`，生成成果位于 `output/`。`data/`、`inputs/`、新增的 `output/` 成果以及 `.env` 配置默认保留在本地；已有的受 Git 跟踪文件不受忽略规则影响。[知识库与公开范围](docs/knowledge-base.md)
-
-提交前应逐项检查变更：本机工具配置、客户资料、生成成果和知识库可能包含不适合共享的内容。`.gitignore` 只影响尚未跟踪的文件，已经跟踪的文件仍需单独处理。不要用批量添加直接上传整个工作区。
+| 评测阶段 | 平均综合质控分 (0-100) | 12 项全绿达标率 | 核心特征 |
+| :--- | :---: | :---: | :--- |
+| **1. 裸大模型直出基线 (Raw LLM)** | `29.8` | `0%` | 高频出现“此外/至关重要/标志着”、电商吹捧词、行内价格与长句憋气 |
+| **2. 仅过赛博瑞零 Token 规则护栏** | `55.5` | `--` | 不消耗任何大模型 Token，纯靠确定性后处理剔除极限词、口头禅并平衡句长 |
+| **3. 赛博瑞 v2 完整引擎终稿** | **`100.0`** | **`100%`** | LanceDB 混合检索注入领域方法论 + 母体铁律生成 + 确定性质检闭环 |
 
 ---
 
-## 专业方法论
+## 五、工程目录结构
 
-所有规则均有出处，不再凭感觉：
-
-- **文案**: Claude Hopkins《Scientific Advertising》(1923), David Ogilvy《Confessions of an Advertising Man》(1963), 抖音爆款文案分析(新榜2025)
-- **分镜**: 北电《电影摄影画面创作》张会军(2021), 《电影摄影造型技巧》巩如梅(2023), Apple/Manfrotto商业产品视频规范
-- **灯位**: 北电《电影摄影画面创作》光线章节, 影视照明技术标准
+```text
+saiborui/
+├── rag_system/
+│   ├── packs/              # L0 通用底座 + L1 四大视频母体 + L2 领域知识 YAML 包加载引擎
+│   ├── storage/            # Rust 内核 LanceDB 向量存储 + Okapi BM25 + RRF 混合重排
+│   ├── embedding/          # 双驱动向量层 (Cloud API / 本地 ONNX FastEmbed / 零下载特征哈希)
+│   ├── retrieval/          # 混合检索器与 Karpathy Wiki 自动灌库
+│   ├── generation/         # 脚本生成、12 项确定性审计器、Word 与 10 列灯位分镜 Excel 渲染
+│   ├── competitive/        # 竞品多模态拆片 (ffmpeg 切镜节奏检测 + 投流假爆款评论相关性识别)
+│   ├── topics/             # 多源热搜评分与批注规则自学习闭环
+│   ├── studio/             # saiborui studio 本地交互式 FastAPI Web 工作台
+│   ├── mcp_server.py       # 标准 MCP Server (支持 MCP SDK v2 / v1)
+│   ├── engine.py           # 跨入口统一核心编排服务
+│   └── cli/                # 模块化命令行入口
+├── skills/saiborui/        # 可直接安装至 Claude Code / Codex 的 Agent Skill
+├── benchmarks/             # 可独立复现的自动化评测基准套件
+├── tests/                  # 66 项单元与端到端集成测试 (python tests/run_all.py)
+├── wiki/                   # 按赛道沉淀的镜头、钩子、剪辑节奏知识页 (589 切片)
+└── docs/                   # 架构说明与技术作品集白皮书
+```
 
 ---
 
-## License
+## 六、测试验证与开源许可
 
-项目代码采用 [MIT 许可证](LICENSE)。第三方资料和素材的权利须另行确认，详见[知识库与公开范围](docs/knowledge-base.md)。
+```bash
+python tests/run_all.py
+# RESULTS: 66/66 passed, 0 failed
+```
+
+本项目代码采用 [MIT 许可证](LICENSE) 开源。

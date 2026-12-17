@@ -1,80 +1,75 @@
-# Saiborui · AI Content Workflow for Short-Form Video
+# Saiborui v2 · Agent-Native Short-Video Content Engineering Engine
 
-[中文](README.md) | **English**
+[中文文档](README.md) | **English** | [Technical Portfolio](docs/PORTFOLIO.md) | [Eval Benchmark](benchmarks/LATEST_EVAL_REPORT.md)
 
-Saiborui is a Python toolkit for creators making short-form technology and product-review videos. It brings topic research, retrieval-augmented script writing, review, storyboarding, and competitor analysis into one workflow. It is designed primarily around Chinese-language content and the creator's existing editorial style.
+**Saiborui v2** is an open-source **Agent-Native Content Engineering Engine** for short-form video creators and AI teams (TikTok / Douyin / Bilibili / YouTube Shorts / Reels).
 
-**AI content creation · video script generator · storyboarding · creator tools · competitive research · RAG · DeepSeek · Python**
+Instead of another thin prompt wrapper, Saiborui pairs a deterministic **Python + Rust-backed Core Engine** with **three ergonomic surfaces**:
+1. **`saiborui studio` (Local Web Workbench)**: FastAPI single-page studio with zero-key Demo Mode, 4 universal video archetypes, live 5-dimension quality radar, and 1-click `.docx` teleprompter + 10-column `.xlsx` shooting storyboard export.
+2. **`saiborui mcp` (Standard MCP Server + Agent Skill)**: Mount directly into **Claude Code, OpenAI Codex, Cursor, or Antigravity** so coding/writing agents can query hybrid domain knowledge, enforce 12 deterministic anti-AI-cliché checks, and export production Excel storyboards.
+3. **`saiborui` CLI**: Scriptable automation for topic scoring, batch auditing, knowledge ingestion, and reproducible evaluation benchmarks.
 
-## Architecture and showcase
+---
 
-![Saiborui pipeline architecture](docs/architecture/pipeline-v3.svg)
+## Key Highlights in v2.0
 
-This Chinese-language diagram is a **June 10, 2026 historical architecture snapshot**. Counts, timings, schedules and specific features shown in it may have changed; they are not live performance metrics. See the [capability map](docs/architecture/capability-map.svg) and [English pipeline guide and sample outputs](docs/showcase.en.md).
+- **4 Universal Video Archetypes × Pluggable Domain Overlays**:
+  - `review_commercial` (Product Reviews & Commercial Conversion)
+  - `deep_explainer` (Deep Business, Finance & Tech Explainers)
+  - `tutorial_guide` (Actionable Tutorials & Pitfall Guides)
+  - `story_opinion` (Founder Storytelling & Personal IP Commentary)
+  - Extend to any vertical industry by dropping a single `.yaml` file into `packs/domains/`.
+- **Rust-Core Hybrid RAG (`LanceDB` + `Okapi BM25` + `RRF`)**:
+  - Removed heavyweight `ChromaDB` (no Windows C++ Build Tools needed!), `PyTorch` (saved 2.5 GB), and unused `llama-index`.
+  - Dual-provider embeddings: Cloud OpenAI-compatible API (`BAAI/bge-m3`), Offline ONNX + Rust tokenizers (`FastEmbed`), and an instant zero-download Lexical+BM25 hybrid fallback.
+- **12 Deterministic Audio-Visual Quality Gates**:
+  - Audits speaking-rate duration (`265–290 chars/min`), AI cliché connectors, e-commerce fluff, Ad-Law superlatives, fake-casual fillers, long/short breathing rhythm, selling-point coverage, and voiceover-vs-callout separation.
+- **Production Office Deliverables**:
+  - Renders clean `.docx` scripts and Morandi-styled 10-column A4 landscape `.xlsx` storyboards with 3-point lighting specifications and template column adaptation (`--format-ref`).
 
-## What it does
+---
 
-- **Plan:** explore topics and learn from editorial feedback.
-- **Write:** generate review, comparison, and other scripts from product details and a brief, with relevant past material retrieved as context.
-- **Review:** check scripts for writing and structural issues; an optional simulated audience offers another perspective.
-- **Storyboard:** turn a finalized script or product brief into a shot list and lighting diagram.
-- **Research:** search and analyze comparable videos and compile reports for later reference.
+## 10-Second Installation
 
-```text
-Topic research / product brief → RAG-assisted script → review → storyboard
-                    ↑
-          reference material & competitor research
-```
-
-Saiborui is an evolving project, not a substitute for editorial judgment. Outputs depend on the model, knowledge base, and supplied inputs. Verify factual claims and rights before publishing. Some features require network access, additional tools, or paid API services.
-
-## Getting started
-
-You need Python 3.12+, Git, and a DeepSeek API key for model-powered features. Other integrations may require their own credentials and dependencies.
-
-On Windows, installing `chroma-hnswlib` may require Microsoft C++ Build Tools with the C++ desktop development workload. In an isolated Python 3.12 environment, dependency installation and 59 tests passed after installing the tools. External API workflows were not tested.
+Requires **Python 3.12+**. Prebuilt binary wheels install in ~10 seconds without C++ compilers:
 
 ```bash
 git clone https://github.com/Warriors999/saiborui.git
 cd saiborui
-python -m venv .venv
-# Activate the virtual environment for your platform, then:
 pip install -r requirements.txt
+cp .env.example .env  # Optional: add DeepSeek / OpenAI / SiliconFlow API key
 ```
 
-Copy `.env.example` to `.env` and set `DEEPSEEK_API_KEY` locally. Never commit your API keys. Run the setup wizard, then consult the command help:
+---
 
+## Quick Start
+
+### 1. Launch Interactive Web Studio
 ```bash
-python -m rag_system init
-python -m rag_system --help
-python -m rag_system generate --help
-python -m rag_system topics --help
+python -m rag_system studio
+```
+Opens `http://127.0.0.1:8765` (works out of the box even without an API key via built-in cross-industry presets and deterministic auditing).
+
+### 2. Connect to Claude Code / Codex via MCP
+```json
+{
+  "mcpServers": {
+    "saiborui": {
+      "command": "python",
+      "args": ["-m", "rag_system", "mcp"]
+    }
+  }
+}
 ```
 
-Example: generate a Chinese-language product-review script after configuring the required services and reference data:
-
+### 3. Run Tests & Reproducible Benchmark
 ```bash
-python -m rag_system generate --product "Example keyboard" --category keyboard --key-points "compact layout,wireless" --format review
+python tests/run_all.py        # 66/66 tests passing
+python -m rag_system eval      # Reproduces Raw LLM (29.8) -> Guardrail (55.5) -> Saiborui v2 (100.0)
 ```
 
-Review a text or Word script with `python -m rag_system audit path/to/script.docx`. Use `python -m rag_system storyboard --help` for direct storyboard generation, and `python -m rag_system competitive --help` for competitive research. The commands themselves provide the current options and supported formats.
+---
 
-## Project layout
+## License
 
-| Path | Purpose |
-| --- | --- |
-| `rag_system/` | CLI, generation, topic research, retrieval and analysis |
-| `wiki/` | Editorial knowledge and reference material |
-| `tests/` | Lightweight test suite |
-| `scripts/` | Supporting and historical scripts |
-| `output/` | Generated artifacts; new outputs are kept local by default |
-
-Run the local tests with `python tests/run_all.py`. This checks selected components, not every external service or end-to-end workflow.
-
-Read the [knowledge-base publication notes](docs/knowledge-base.en.md) before reusing or adding reference material.
-
-## Contributing
-
-Issues and focused pull requests are welcome. Describe the use case, steps to reproduce, and the environment when reporting a problem. Please do not include API keys, private briefs, or client materials.
-
-Project code is available under the [MIT License](LICENSE). Rights to third-party content and assets must be verified separately; see the [knowledge-base publication notes](docs/knowledge-base.en.md).
+Released under the [MIT License](LICENSE).

@@ -21,10 +21,14 @@ import click
 # Mapping: display name -> import path (dotted name for __import__)
 _PACKAGES = {
     "openai": "openai",
-    "chromadb": "chromadb",
-    "sentence_transformers": "sentence_transformers",
+    "lancedb": "lancedb",
+    "numpy": "numpy",
+    "jieba": "jieba",
+    "yaml": "yaml",
     "docx": "docx",
     "openpyxl": "openpyxl",
+    "fastapi": "fastapi",
+    "mcp": "mcp",
     "click": "click",
 }
 
@@ -253,21 +257,29 @@ def _step_directories() -> None:
 
 
 def _step_vector_store() -> int:
-    """Initialize ChromaDB vector store, return chunk count."""
-    click.echo("  [5/5] 初始化知识库 (ChromaDB)...")
+    """Initialize LanceDB hybrid vector store and auto-index wiki knowledge."""
+    click.echo("  [5/5] 初始化知识库 (LanceDB Rust Hybrid Engine)...")
     try:
+        from rag_system.embedding.embedder import Embedder
+        from rag_system.retrieval.retriever import Retriever
         from rag_system.storage.vector_store import VectorStore
+
+        embedder = Embedder()
         store = VectorStore()
-        count = store.count()
+        retriever = Retriever(embedder, store)
+        retriever.ensure_wiki_indexed()
+        count = store.count(dim=embedder.dimension)
         if count > 0:
-            click.echo(f"    {click.style('[OK]', fg='green')}  知识库就绪 — {count} 条数据已索引")
+            click.echo(
+                f"    {click.style('[OK]', fg='green')}  知识库就绪 — {count} 条知识块已索引 (驱动: {embedder.provider_name})"
+            )
         else:
             seed_dir = Path(__file__).parent.parent / "examples"
             seed_count = len(list(seed_dir.glob("*.docx"))) if seed_dir.exists() else 0
             click.echo(f"    {click.style('[OK]', fg='green')}  知识库就绪 (空库)")
             if seed_count:
                 click.echo(f"    {click.style('[..]', fg='cyan')}  发现 {seed_count} 篇种子示例脚本 (examples/)")
-                click.echo(f"    {click.style('[..]', fg='cyan')}  运行 python -m rag_system ingest 即可导入")
+                click.echo(f"    {click.style('[..]', fg='cyan')}  运行 saiborui ingest 即可导入")
         return count
     except Exception as e:
         click.echo(f"    {click.style('[!!]', fg='yellow')}  知识库初始化遇到问题: {e}")
@@ -295,7 +307,8 @@ def _print_summary(kb_chunks: int) -> None:
     click.echo(f"  输出目录: output/  {click.style('OK', fg='green')}")
     click.echo()
     click.secho("  下一步:", bold=True)
-    click.echo("    saiborui generate -p \"产品名\" -c keyboard -k \"卖点1,卖点2\"")
+    click.echo("    saiborui studio     # 启动可视化本地 Web 工作台")
+    click.echo("    saiborui mcp        # 启动标准 MCP Server 接入 Claude/Codex")
     click.echo("    saiborui --help")
     click.secho("=" * 48, fg="cyan", bold=True)
     click.echo()

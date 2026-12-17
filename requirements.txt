@@ -1,21 +1,28 @@
-# Core RAG
-llama-index==0.10.68
-llama-index-vector-stores-chroma==0.1.10
-chromadb==0.5.5
+# Saiborui v2 Core Dependencies (Zero C++ compilation, zero PyTorch bloat)
+# Tip: `uv sync` or `pip install -r requirements.txt` finishes in ~10s
 
-# Embeddings
-sentence-transformers==3.0.1
+# Hybrid Retrieval (Rust-core LanceDB + lexical tokenization)
+lancedb>=0.20.0
+numpy>=1.26.0
+jieba>=0.42.1
 
-# Document parsing
-python-docx==1.1.2
-openpyxl==3.1.5
-xlrd==1.2.0
-pdfplumber==0.11.1
+# Document Parsing & Deliverable Rendering (.docx / 10-col .xlsx storyboard)
+python-docx>=1.1.2
+openpyxl>=3.1.5
+xlrd>=1.2.0
+pdfplumber>=0.11.1
+PyYAML>=6.0.1
 
-# API (DeepSeek via OpenAI-compatible endpoint)
-openai==1.55.0
+# OpenAI-Compatible LLM & Embedding Client (DeepSeek / SiliconFlow / OpenAI / Qwen)
+openai>=1.55.0
 
-# CLI
-click==8.1.7
-python-dotenv==1.0.1
-tqdm==4.66.5
+# Surfaces: CLI + Local Web Studio + MCP Server
+click>=8.1.7
+fastapi>=0.120.0
+uvicorn>=0.29.0
+mcp>=1.2.0
+python-dotenv>=1.0.1
+tqdm>=4.66.5
+
+# Optional: Offline ONNX + Rust tokenizers embedding (install with: pip install fastembed)
+# fastembed>=0.4.0

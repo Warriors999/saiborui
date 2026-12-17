@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>赛博瑞 Studio v2 · 短视频内容工程工作台</title>
+  <style>
+    :root {
+      --bg: #0c1110;
+      --panel: #131b19;
+      --panel-2: #192421;
+      --border: #263631;
+      --emerald: #3fb984;
+      --emerald-dim: rgba(63, 185, 132, 0.14);
+      --amber: #eab308;
+      --rose: #f43f5e;
+      --text: #ecf3f0;
+      --muted: #8ea39b;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top right, #162822 0%, var(--bg) 48%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 24px; border-bottom: 1px solid var(--border);
+      background: rgba(12, 17, 16, 0.86); backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #3fb984, #216e4e);
+      display: grid; place-items: center; font-weight: 800; color: #07130e;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11.5px; padding: 4px 10px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .badge.ok { color: var(--emerald); border-color: rgba(63, 185, 132, 0.4); background: var(--emerald-dim); }
+    main {
+      display: grid;
+      grid-template-columns: 340px 1fr 410px;
+      gap: 16px; padding: 18px 22px; max-width: 1680px; margin: 0 auto;
+    }
+    @media (max-width: 1280px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 13px;
+    }
+    .card-title {
+      font-size: 13.5px; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .arch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .arch-btn {
+      text-align: left; padding: 10px; border-radius: 9px; cursor: pointer;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+      transition: all 0.16s ease;
+    }
+    .arch-btn:hover { border-color: #3a574d; }
+    .arch-btn.active { border-color: var(--emerald); background: var(--emerald-dim); }
+    .arch-btn strong { display: block; font-size: 12.5px; margin-bottom: 2px; }
+    .arch-btn span { display: block; font-size: 11px; color: var(--muted); line-height: 1.35; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; background: #0e1513; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-size: 13px; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--emerald); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--emerald); }
+    .btn-primary {
+      background: linear-gradient(135deg, #3fb984, #28855c);
+      border-color: #3fb984; color: #05130d; font-weight: 700;
+    }
+    .btn-primary:hover { filter: brightness(1.07); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    #scriptEditor {
+      min-height: 360px; resize: vertical; line-height: 1.72;
+      font-size: 13.5px; padding: 12px;
+    }
+    .rag-item {
+      padding: 9px 11px; border-radius: 8px; background: #0f1715;
+      border: 1px solid var(--border); font-size: 12px; margin-top: 6px;
+    }
+    .rag-meta { display: flex; justify-content: space-between; color: var(--emerald); font-size: 11px; margin-bottom: 3px; }
+    .score-hero {
+      display: grid; grid-template-columns: 120px 1fr; align-items: center;
+      gap: 12px; background: #0f1715; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .score-num { font-size: 38px; font-weight: 800; color: var(--emerald); line-height: 1; }
+    .score-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .dim-bar { margin-bottom: 6px; }
+    .dim-label { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 2px; }
+    .dim-track { height: 6px; background: #1e2c28; border-radius: 4px; overflow: hidden; }
+    .dim-fill { height: 100%; background: var(--emerald); border-radius: 4px; transition: width 0.3s ease; }
+    .checks-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .check-row {
+      display: flex; justify-content: space-between; gap: 8px;
+      font-size: 12px; padding: 6px 9px; border-radius: 7px; background: #0f1715;
+    }
+    .tag-ok { color: var(--emerald); font-weight: 700; white-space: nowrap; }
+    .tag-fail { color: var(--rose); font-weight: 700; white-space: nowrap; }
+    .sb-wrap { max-height: 280px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th { background: #1f3d2f; color: #fff; text-align: left; padding: 7px 8px; position: sticky; top: 0; }
+    td { padding: 6px 8px; border-bottom: 1px solid var(--border); color: #d5e2dd; vertical-align: top; }
+    .lighting-box {
+      background: #0f1715; border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px; display: flex; align-items: center; gap: 12px; font-size: 11.5px; color: var(--muted);
+    }
+    .toast { font-size: 12px; color: var(--emerald); min-height: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-logo">瑞</div>
+      <div>
+        <h1>赛博瑞 Studio v2 · 短视频内容工程引擎</h1>
+        <p>一核三态架构：四大全行业创作母体 × Rust LanceDB 混合检索 × 12 项确定性质控 × 工业分镜交付</p>
+      </div>
+    </div>
+    <div class="badges" id="headerBadges">
+      <span class="badge ok">正在连接本地引擎...</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left: Archetype & Brief -->
+    <section class="card">
+      <div class="card-title">
+        <span>1. 选择视频创作母体 (L1 Archetype)</span>
+        <button class="btn" onclick="loadArchetypeDemo()" style="padding:4px 9px;font-size:11.5px;">载入母体标杆样例</button>
+      </div>
+      <div class="arch-grid" id="archetypeGrid"></div>
+
+      <div class="row-2">
+        <div>
+          <label>领域知识挂载 (L2 Domain)</label>
+          <select id="domainSelect" onchange="syncCategories()"></select>
+        </div>
+        <div>
+          <label>执笔人设 (Persona)</label>
+          <select id="personaSelect"></select>
+        </div>
+      </div>
+
+      <div>
+        <label>主题 / 产品名称</label>
+        <input id="productInput" placeholder="例：极光 K75 磁轴键盘 / 9块9咖啡商业账本" />
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label>细分品类标签</label>
+          <input id="categoryInput" value="keyboard" />
+        </div>
+        <div>
+          <label>价格 / 成本锚点</label>
+          <input id="priceInput" placeholder="例：399元 / 开源免费" />
+        </div>
+      </div>
+
+      <div>
+        <label>核心要点 / 卖点（逗号分隔，审计器自动校验覆盖率）</label>
+        <textarea id="keyPointsInput" rows="3" placeholder="输入 2~4 个必须讲透的核心支点"></textarea>
+      </div>
+
+      <div>
+        <label>目标时长（分钟）</label>
+        <input id="durationInput" type="number" step="0.5" min="0.5" max="10" value="1.5" />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" style="flex:1" onclick="runPipeline(false)">运行全链路生成 + 质检</button>
+        <button class="btn" onclick="runSearchOnly()">仅检索知识库</button>
+      </div>
+      <div class="toast" id="statusToast"></div>
+    </section>
+
+    <!-- Center: Script Workbench & Hybrid RAG -->
+    <section class="card">
+      <div class="card-title">
+        <span>2. 口播与花字工作台（支持直接粘贴外部 AI 初稿做去 AI 味精修）</span>
+        <div class="btn-row">
+          <button class="btn" onclick="runAudit(false)">重跑 12 项质检</button>
+          <button class="btn btn-primary" onclick="runAudit(true)">一键去 AI 味自动精修</button>
+        </div>
+      </div>
+      <textarea id="scriptEditor" placeholder="点击左侧「载入母体标杆样例」或「运行全链路生成」，也可直接粘贴任意草稿在此审计..."></textarea>
+
+      <div>
+        <div class="card-title">
+          <span>Rust LanceDB 混合检索命中切片 (Vector + BM25 + RRF)</span>
+          <span style="font-size:11.5px;color:var(--muted)" id="ragCountLabel">0 条命中</span>
+        </div>
+        <div id="ragList"></div>
+      </div>
+    </section>
+
+    <!-- Right: Quality Radar, 12-Item Gate & 10-Col Deliverable Export -->
+    <section class="card">
+      <div class="card-title">
+        <span>3. 5 维确定性质控评分卡 & 工业级交付</span>
+        <span id="gateBadge" class="badge">待质检</span>
+      </div>
+
+      <div class="score-hero">
+        <div style="text-align:center">
+          <div class="score-num" id="overallScore">--</div>
+          <div class="score-sub" id="checksSummary">0 / 12 项通过</div>
+        </div>
+        <div id="radarBars"></div>
+      </div>
+
+      <div class="checks-list" id="checksList"></div>
+
+      <div class="card-title" style="margin-top:4px;">
+        <span>拍摄分镜预览 & 机位布光方案</span>
+        <span style="font-size:11.5px;color:var(--muted)" id="sbMetaLabel">0 镜</span>
+      </div>
+
+      <div class="lighting-box">
+        <svg width="68" height="58" viewBox="0 0 68 58" fill="none">
+          <rect x="2" y="2" width="64" height="54" rx="7" stroke="#2a4039" fill="#0b1210"/>
+          <circle cx="34" cy="28" r="7" fill="#3fb984"/>
+          <text x="34" y="31" text-anchor="middle" font-size="7" fill="#06150e" font-weight="bold">主体</text>
+          <polygon points="54,10 43,21 49,24" fill="#eab308"/>
+          <text x="53" y="9" text-anchor="middle" font-size="6.5" fill="#eab308">主灯45°</text>
+          <circle cx="14" cy="22" r="4" fill="#38bdf8"/>
+          <text x="14" y="14" text-anchor="middle" font-size="6.5" fill="#38bdf8">辅光</text>
+          <rect x="29" y="46" width="10" height="6" rx="2" fill="#e2e8f0"/>
+        </svg>
+        <div id="lightingText">选择创作母体后自动匹配标准布光与景别方案</div>
+      </div>
+
+      <div class="sb-wrap">
+        <table>
+          <thead>
+            <tr><th>镜</th><th>景别·运镜</th><th>口播 / 屏幕花字</th><th>时长</th></tr>
+          </thead>
+          <tbody id="sbTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" style="flex:1" onclick="exportDeliverables('xlsx')">导出 10 列商单分镜 (.xlsx)</button>
+        <button class="btn" style="flex:1" onclick="exportDeliverables('docx')">导出提词器文稿 (.docx)</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let META = null;
+    let ACTIVE_ARCH = "review_commercial";
+
+    async function initStudio() {
+      const res = await fetch("/api/meta");
+      META = await res.json();
+
+      const badges = document.getElementById("headerBadges");
+      const llmText = META.llm_configured ? `LLM: ${META.llm_model} 已就绪` : "无 Key 离线演示模式已就绪";
+      badges.innerHTML = `
+        <span class="badge ok">LanceDB 混合索引: ${META.kb_chunks} 切片</span>
+        <span class="badge ok">向量驱动: ${META.embedding_provider} (${META.embedding_dim}d)</span>
+        <span class="badge ${META.llm_configured ? 'ok' : ''}">${llmText}</span>
+        <span class="badge ok">MCP Server v${META.version}</span>
+      `;
+
+      renderArchetypes();
+      renderDomains();
+      loadArchetypeDemo();
+    }
+
+    function renderArchetypes() {
+      const grid = document.getElementById("archetypeGrid");
+      grid.innerHTML = META.packs.archetypes.map(a => `
+        <button class="arch-btn ${a.id === ACTIVE_ARCH ? 'active' : ''}" onclick="selectArchetype('${a.id}')">
+          <strong>${a.title}</strong>
+          <span>${a.speaking_rate_cpm}字/分 · 默认「${a.default_persona}」</span>
+        </button>
+      `).join("");
+      syncPersonas();
+    }
+
+    function selectArchetype(id) {
+      ACTIVE_ARCH = id;
+      renderArchetypes();
+      loadArchetypeDemo();
+    }
+
+    function syncPersonas() {
+      const arch = META.packs.archetypes.find(a => a.id === ACTIVE_ARCH);
+      const sel = document.getElementById("personaSelect");
+      if (!arch) return;
+      sel.innerHTML = arch.personas.map(p =>
+        `<option value="${p.name}" ${p.name === arch.default_persona ? 'selected' : ''}>${p.name}</option>`
+      ).join("");
+    }
+
+    function renderDomains() {
+      const sel = document.getElementById("domainSelect");
+      sel.innerHTML = META.packs.domains.map(d =>
+        `<option value="${d.id}">${d.title}</option>`
+      ).join("");
+    }
+
+    function syncCategories() {
+      const domId = document.getElementById("domainSelect").value;
+      const dom = META.packs.domains.find(d => d.id === domId);
+      if (dom && dom.categories.length > 0) {
+        document.getElementById("categoryInput").value = dom.categories[0];
+      }
+    }
+
+    async function loadArchetypeDemo() {
+      const preset = META.demo_presets[ACTIVE_ARCH];
+      if (!preset) return;
+      document.getElementById("domainSelect").value = preset.domain;
+      document.getElementById("personaSelect").value = preset.persona;
+      document.getElementById("productInput").value = preset.product_name;
+      document.getElementById("categoryInput").value = preset.category;
+      document.getElementById("priceInput").value = preset.price;
+      document.getElementById("keyPointsInput").value = preset.key_points;
+      document.getElementById("durationInput").value = preset.duration_minutes;
+      document.getElementById("scriptEditor").value = preset.demo_script;
+      setToast(`已载入「${preset.title}」标杆样例，正在执行实时混合检索与 12 项审计...`);
+      await Promise.all([runSearchOnly(), runAudit(false)]);
+      setToast(`「${preset.title}」就绪，可直接编辑文稿或一键导出 Word / 10列分镜 Excel。`);
+    }
+
+    function setToast(msg) {
+      document.getElementById("statusToast").textContent = msg;
+    }
+
+    async function runSearchOnly() {
+      const q = `${document.getElementById("productInput").value} ${document.getElementById("keyPointsInput").value}`.trim();
+      if (!q) return;
+      const res = await fetch("/api/search", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          query: q,
+          category: document.getElementById("categoryInput").value,
+          top_k: 4
+        })
+      });
+      const data = await res.json();
+      renderRagChunks(data.chunks || []);
+    }
+
+    async function runPipeline(forceDemo) {
+      setToast("正在执行 LanceDB 混合检索 + 母体规则注入生成 + 5 层自动质检...");
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          product_name: document.getElementById("productInput").value || "未命名主题",
+          key_points: document.getElementById("keyPointsInput").value,
+          archetype_id: ACTIVE_ARCH,
+          domain_id: document.getElementById("domainSelect").value,
+          category: document.getElementById("categoryInput").value,
+          persona: document.getElementById("personaSelect").value,
+          price: document.getElementById("priceInput").value,
+          duration_minutes: parseFloat(document.getElementById("durationInput").value || "1.5"),
+          demo_mode: forceDemo,
+          auto_fix: true
+        })
+      });
+      const data = await res.json();
+      document.getElementById("scriptEditor").value = data.script;
+      renderRagChunks(data.retrieved_chunks || []);
+      renderQuality(data.quality, data.applied_fixes);
+      renderStoryboard(data.storyboard);
+      setToast(data.mode === "live_llm" ? "大模型全链路生成与精修完成！" : "离线演示引擎合成与质检完成（配置 API Key 后可切换实时大模型）！");
+    }
+
+    async function runAudit(autoFix) {
+      const scriptText = document.getElementById("scriptEditor").value;
+      if (!scriptText.trim()) return;
+      const res = await fetch("/api/audit", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          script_text: scriptText,
+          product_name: document.getElementById("productInput").value || "当前项目",
+          archetype_id: ACTIVE_ARCH,
+          persona: document.getElementById("personaSelect").value,
+          key_points: document.getElementById("keyPointsInput").value,
+          duration_minutes: parseFloat(document.getElementById("durationInput").value || "1.5"),
+          auto_fix: autoFix
+        })
+      });
+      const data = await res.json();
+      if (autoFix) {
+        document.getElementById("scriptEditor").value = data.script;
+        setToast(data.applied_fixes.length ? `已自动精修：${data.applied_fixes.join("；")}` : "当前文稿已符合全部规则，无需额外替换。");
+      }
+      renderQuality(data.quality, data.applied_fixes);
+      renderStoryboard(data.storyboard);
+    }
+
+    function renderRagChunks(chunks) {
+      document.getElementById("ragCountLabel").textContent = `${chunks.length} 条命中`;
+      document.getElementById("ragList").innerHTML = chunks.map(c => `
+        <div class="rag-item">
+          <div class="rag-meta">
+            <span>${c.source_file}</span>
+            <span>RRF 混合分 ${c.score}</span>
+          </div>
+          <div style="color:#c8d6d0">${escapeHtml(c.snippet)}...</div>
+        </div>
+      `).join("");
+    }
+
+    function renderQuality(q, fixes) {
+      document.getElementById("overallScore").textContent = q.overall_score;
+      document.getElementById("checksSummary").textContent = `${q.passed_checks} / ${q.total_checks} 项质检通过`;
+      const gate = document.getElementById("gateBadge");
+      gate.textContent = q.overall_score >= 80 ? "质控达标可交付" : "建议精修优化";
+      gate.className = "badge " + (q.overall_score >= 80 ? "ok" : "");
+
+      document.getElementById("radarBars").innerHTML = Object.entries(q.radar).map(([k, v]) => `
+        <div class="dim-bar">
+          <div class="dim-label"><span>${k}</span><strong>${v}</strong></div>
+          <div class="dim-track"><div class="dim-fill" style="width:${v}%"></div></div>
+        </div>
+      `).join("");
+
+      document.getElementById("checksList").innerHTML = q.checks.map(c => `
+        <div class="check-row">
+          <div><strong>${escapeHtml(c.name)}</strong><div style="color:var(--muted);font-size:11px">${escapeHtml(c.detail || '')}</div></div>
+          <span class="${c.passed ? 'tag-ok' : 'tag-fail'}">${c.passed ? 'PASS' : 'WARN'}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderStoryboard(sb) {
+      if (!sb || !sb.shots) return;
+      document.getElementById("sbMetaLabel").textContent = `${sb.metadata.shot_count} 镜 · 约 ${sb.metadata.total_duration_sec} 秒`;
+      document.getElementById("lightingText").textContent = sb.metadata.lighting_setup;
+      document.getElementById("sbTableBody").innerHTML = sb.shots.map(s => `
+        <tr>
+          <td><strong>#${s.shot_number}</strong></td>
+          <td style="white-space:nowrap;color:var(--emerald)">${escapeHtml(s.shot_type)}</td>
+          <td>
+            <div>${escapeHtml(s.voiceover)}</div>
+            ${s.on_screen_text ? `<div style="color:#eab308;font-size:10.5px;margin-top:2px;">[花字] ${escapeHtml(s.on_screen_text)}</div>` : ''}
+          </td>
+          <td>${s.duration}s</td>
+        </tr>
+      `).join("");
+    }
+
+    async function exportDeliverables(kind) {
+      const scriptText = document.getElementById("scriptEditor").value;
+      if (!scriptText.trim()) return;
+      setToast("正在渲染工业级交付文档...");
+      const res = await fetch("/api/export", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          script_text: scriptText,
+          product_name: document.getElementById("productInput").value || "赛博瑞导出项目",
+          archetype_id: ACTIVE_ARCH,
+          persona: document.getElementById("personaSelect").value,
+          key_points: document.getElementById("keyPointsInput").value
+        })
+      });
+      const data = await res.json();
+      const targetUrl = kind === "xlsx" ? data.xlsx_url : data.docx_url;
+      window.location.href = targetUrl;
+      setToast(`已导出并触发下载：${kind === "xlsx" ? data.xlsx_filename : data.docx_filename}`);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    initStudio();
+  </script>
+</body>
+</html>

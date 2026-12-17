@@ -90,15 +90,16 @@ def reduce_filler_phrases(text: str) -> tuple[str, int]:
         removals += 1
         return m.group(1)  # just the first filler
 
-    # Don't auto-collapse — just remove redundant fillers in obvious clusters
-    for filler in FILLER_PHRASES:
-        # Remove filler when it appears right before another filler
-        for other in FILLER_PHRASES:
-            if filler != other:
-                pattern = re.escape(filler) + r'[。！？，,\s]{0,4}' + re.escape(other)
-                if re.search(pattern, result):
-                    result = re.sub(pattern, other, result)
-                    removals += 1
+    # Step 2: Strip inline filler/cliché lead-ins ("有一说一，", "家人们谁懂啊，", "此外，", "综上所述，")
+    inline_cliches = list(FILLER_PHRASES) + [
+        "家人们谁懂啊", "家人们谁懂", "此外", "综上所述", "总而言之", "不言而喻",
+    ]
+    for phrase in sorted(set(inline_cliches), key=len, reverse=True):
+        pat = re.compile(re.escape(phrase) + r"[，,、\s]*")
+        matches = pat.findall(result)
+        if matches:
+            result = pat.sub("", result)
+            removals += len(matches)
 
     # Step 3: Limit "我用下来" to once per paragraph
     paragraphs = result.split('\n\n')

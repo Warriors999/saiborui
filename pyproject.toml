@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "saiborui"
-version = "1.0.0"
-description = "赛博瑞 · 数据驱动内容工厂 — 短视频创作者的AI全栈工具箱，从客户Brief到成片分镜，全链路自动化"
+version = "2.0.0"
+description = "赛博瑞 (Saiborui v2) · AI 原生短视频内容工程引擎 — 四大全行业创作母体、Rust 内核混合检索、5 层确定性质控、Web Studio 与 MCP 双入口"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.12"
 authors = [
-    {name = "D先生"},
+    {name = "Saiborui Contributors"},
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -25,31 +25,49 @@ classifiers = [
 ]
 keywords = [
     "rag",
-    "retrieval-augmented-generation",
-    "content-creation",
+    "hybrid-search",
+    "lancedb",
+    "mcp",
+    "agent-skill",
+    "content-engineering",
     "short-video",
-    "ai-toolkit",
     "storyboard",
-    "douyin",
 ]
 dependencies = [
-    # Core RAG
-    "llama-index>=0.10.68",
-    "llama-index-vector-stores-chroma>=0.1.10",
-    "chromadb>=0.5.5",
-    # Embeddings
-    "sentence-transformers>=3.0.1",
-    # Document parsing
+    # Rust-core embedded vector & columnar store (prebuilt binary wheels, zero C++ compilation)
+    "lancedb>=0.20.0",
+    "numpy>=1.26.0",
+    "jieba>=0.42.1",
+    # Document & deliverable rendering
     "python-docx>=1.1.2",
     "openpyxl>=3.1.5",
     "xlrd>=1.2.0",
     "pdfplumber>=0.11.1",
-    # API (DeepSeek via OpenAI-compatible endpoint)
+    "PyYAML>=6.0.1",
+    # LLM & Cloud Embedding API (OpenAI-compatible: DeepSeek / SiliconFlow / OpenAI / Qwen)
     "openai>=1.55.0",
-    # CLI
+    # Surfaces: CLI + Local Web Studio + MCP Server
     "click>=8.1.7",
+    "fastapi>=0.120.0",
+    "uvicorn>=0.29.0",
+    "mcp>=1.2.0",
     "python-dotenv>=1.0.1",
     "tqdm>=4.66.5",
+]
+
+[project.optional-dependencies]
+local-embed = [
+    # Offline ONNX + Rust tokenizers embedding (replaces 2.5GB PyTorch + sentence-transformers)
+    "fastembed>=0.4.0",
+]
+media = [
+    "yt-dlp>=2025.1.0",
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
 ]
 
 [project.scripts]
@@ -63,7 +81,15 @@ Changelog = "https://github.com/Warriors999/saiborui/blob/master/CHANGELOG.md"
 [tool.setuptools.packages.find]
 include = ["rag_system*"]
 
-[tool.setuptools.exclude-package-data]
-# wiki/, 2025text/, data/ are NOT package data — they live at the project root
-# and are excluded from the installed wheel by default via packages.find.include.
-"*" = ["*.pyc", "__pycache__"]
+[tool.setuptools.package-data]
+"rag_system.packs" = ["builtin/**/*.yaml", "builtin/**/*.json"]
+"rag_system.studio" = ["static/**/*"]
+"rag_system.topics" = ["*.html"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 108
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

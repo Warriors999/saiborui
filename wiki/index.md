@@ -1,7 +1,28 @@
+---
+category: "索引"
+topic: "index"
+created: 2026-06-24
+updated: 2026-06-24
+tags:
+  - "赛博瑞"
+  - "索引"
+  - "导航"
+  - "知识库"
+aliases:
+  - "index"
+---
 # 赛博瑞知识库 — LLM Wiki
 
 > 由 LLM 主动维护的结构化知识。每次竞品分析后自动更新。
 > Karpathy 模式：RAG 是解释器，Wiki 是编译器 —— 知识复利增长。
+
+## 📊 控制台
+
+| 页面 | 用途 |
+|------|------|
+| [📊 管线仪表盘](dashboard.md) | 管线健康、今日选题、排期一览 |
+| [📋 内容看板](kanban-board.md) | 选题→脚本→拍摄→剪辑→发布 |
+| [📝 操作日志](log.md) | 所有自动化操作记录 |
 
 ## 品类知识
 
@@ -21,8 +42,8 @@
 | 领域 | 页面 |
 |------|------|
 | [文案写作](writing/) | [铁律验证](writing/铁律验证.md) / [禁用词实例](writing/禁用词实例.md) / [钩子效果数据](writing/钩子效果数据.md) |
-| [拍摄分镜](shooting/) | [灯位模式](shooting/灯位模式.md) / [运镜手法](shooting/运镜手法.md) / [景别分布](shooting/景别分布.md) |
-| [竞品模式](competitive/) | [创作者模式](competitive/创作者模式.md) / [跨品类通用技巧](competitive/跨品类通用技巧.md) / [影视飓风工作流](competitive/影视飓风工作流.md) |
+| [拍摄分镜](shooting/) | [灯位模式](shooting/灯位模式.md) / [运镜手法](shooting/运镜手法.md) / [景别分布](shooting/景别分布.md) / [影视飓风工作流](shooting/影视飓风工作流.md) |
+| [竞品管线](competitive/) | [📡 管线状态](competitive/管线状态.md) / [创作者模式](competitive/创作者模式.md) / [跨品类通用技巧](competitive/跨品类通用技巧.md) |
 
 ## 操作日志
 

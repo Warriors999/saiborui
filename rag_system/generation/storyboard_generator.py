@@ -309,7 +309,7 @@ def _generate_hashtags(brief: ProductBrief) -> str:
 
 def _format_context(chunks: list[RetrievedChunk]) -> str:
     if not chunks:
-        return "（暂无 D先生 过去写过的相关参考脚本）"
+        return "（暂无 知识库相关参考脚本）"
 
     parts = []
     for i, c in enumerate(chunks[:8], 1):

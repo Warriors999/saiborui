@@ -59,7 +59,11 @@ node_modules/
 
 # Claude Code local settings
 .claude/settings.local.json
+.claude/scheduled_tasks.json
 .claude/scheduled_tasks.lock
+
+# Local v1 backup archive (NEVER commit)
+_local_archive_v1/
 
 # Local assistant and workspace state
 .agents/

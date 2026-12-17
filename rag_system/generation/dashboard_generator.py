@@ -42,19 +42,31 @@ def collect_data() -> dict:
     return data
 
 
+_FALLBACK_DASHBOARD_TEMPLATE = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>赛博瑞 v{{VERSION}} 状态总览</title>
+<style>body{font-family:system-ui,sans-serif;background:#0c1110;color:#ecf3f0;padding:32px;max-width:960px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.box{background:#131b19;border:1px solid #263631;border-radius:10px;padding:16px}
+.num{font-size:28px;font-weight:800;color:#3fb984}.lbl{font-size:12px;color:#8ea39b}</style></head>
+<body><h1>赛博瑞 (Saiborui v{{VERSION}}) · 工程状态快照</h1><p style="color:#8ea39b">生成日期：{{GENERATED_AT}} · 提示：运行 <code>saiborui studio</code> 开启完整交互式工作台</p>
+<div class="grid">
+<div class="box"><div class="num">{{KB_CHUNKS}}</div><div class="lbl">LanceDB 混合索引切片</div></div>
+<div class="box"><div class="num">{{WIKI_PAGES}}</div><div class="lbl">Karpathy Wiki 知识页</div></div>
+<div class="box"><div class="num">{{CODE_LINES}}</div><div class="lbl">核心代码 ({{CODE_MODULES}} 模块)</div></div>
+<div class="box"><div class="num">{{GIT_COMMITS}}</div><div class="lbl">Git 迭代提交</div></div>
+</div></body></html>"""
+
+
 def generate_dashboard(data: dict, output_path: Path | None = None) -> Path:
-    """Read dashboard.html template, substitute live data, write output.
-
-    Args:
-        data: Dict from collect_data().
-        output_path: Where to write the populated HTML.
-                     Defaults to overwriting output/dashboard.html.
-
-    Returns:
-        Path to the written file.
-    """
-    template_path = PROJECT_ROOT / "output" / "dashboard.html"
-    template = template_path.read_text(encoding="utf-8")
+    """Render dashboard HTML idempotently without mutating template placeholders in-place."""
+    default_out = PROJECT_ROOT / "output" / "dashboard.html"
+    template_candidate = PROJECT_ROOT / "rag_system" / "studio" / "dashboard_template.html"
+    if template_candidate.exists():
+        template = template_candidate.read_text(encoding="utf-8")
+    elif default_out.exists() and "{{KB_CHUNKS}}" in default_out.read_text(encoding="utf-8"):
+        template = default_out.read_text(encoding="utf-8")
+    else:
+        template = _FALLBACK_DASHBOARD_TEMPLATE
 
     # ---- simple key-value substitutions ----
     subs = {
@@ -70,7 +82,7 @@ def generate_dashboard(data: dict, output_path: Path | None = None) -> Path:
         "{{CODE_LINES}}":           _fmt_lines(data.get("code_lines", 0)),
         "{{CODE_MODULES}}":         str(data.get("code_modules", 0)),
         "{{GIT_COMMITS}}":          str(data.get("git_total_commits", 0)),
-        "{{VERSION}}":              data.get("version", "0.0.0"),
+        "{{VERSION}}":              data.get("version", "2.0.0"),
         "{{GENERATED_AT}}":         datetime.now().strftime("%Y-%m-%d"),
     }
     for marker, value in subs.items():
@@ -82,7 +94,7 @@ def generate_dashboard(data: dict, output_path: Path | None = None) -> Path:
 
     # ---- write ----
     if output_path is None:
-        output_path = template_path
+        output_path = default_out
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(template, encoding="utf-8")
     logger.info("Dashboard written to %s", output_path)

@@ -1,0 +1,48 @@
+id: "deep_explainer"
+title: "深度解读与商业科普"
+subtitle: "适用科技前沿、商业财经、热点事件拆解、历史人文与行业观察"
+speaking_rate_cpm: 275
+default_persona: "犀利商业拆解"
+
+archetype_laws: |
+  ## 创作母体专项法则：深度解读与商业科普
+  1. **费曼降维类比铁律**：每出现一个专业术语、宏观数据或复杂机制，必须在两句话内接一个生活化类比（“相当于……”“说白了就像……”），绝不堆砌行业黑话吓跑观众。
+  2. **三段递进悬念钩子**：每 25～35 秒完成一次认知升级（表象反常 → 底层利益/机制拆解 → 对普通人的真实启发），用问题链拉住完播率。
+  3. **克制严谨，拒绝阴谋论与伪科学绝对化**：区分“已证实数据”与“趋势推演”，禁止“震惊全网”“彻底颠覆人类”式廉价标题党腔调。
+  4. **数据可视化留白**：复杂对比数字、时间轴、股权/技术结构交由屏幕动态信息图花字承担，口播聚焦因果链条。
+
+storyboard_preset:
+  dominant_shots: ["中近景主讲", "图文形式动画", "关键数据高亮卡", "历史/新闻资料贴图"]
+  pacing_target_sec: 3.2
+  lighting_default: "主灯:左前45°柔光格栅(伦勃朗光位) | 辅灯:弱补光保持层次(主辅比4:1) | 背景灯:冷暖氛围分离 | 色温:4800K"
+  audio_cue_focus: "段落转折处的低频沉稳重音与数据图表展开时的轻量科技提示音，口播主段保持绝对干净"
+
+personas:
+  犀利商业拆解:
+    description: "一眼看穿商业现象背后利益分配与底层逻辑的行业观察者。"
+    tone: "冷静克制、逻辑锋利、善用财务与供需常识拆穿表面热闹。"
+    style_notes: "反常现象切入 → 拆解谁在赚钱谁在买单 → 提炼可迁移的商业规律。"
+    hook_preference: "反直觉商业数字或热点事件背后的隐秘赢家开场"
+    price_treatment: "按商业规模/成本结构客观呈现"
+    signature: ""
+  降维图解科普:
+    description: "擅长把硬核科学、AI 技术或复杂制度讲得连中学生都能秒懂的科普作者。"
+    tone: "通俗灵动、比喻精妙、充满好奇心引导而无说教感。"
+    style_notes: "日常疑问切入 → 剥洋葱式层层类比 → 豁然开朗的底层原理解锁。"
+    hook_preference: "看似习以为常实则反常识的日常提问开场"
+    price_treatment: "不涉及或仅作量级参照"
+    signature: ""
+  叙事人文洞察:
+    description: "通过关键人物抉择与时代细节讲透宏大趋势的深度叙事者。"
+    tone: "沉稳有张力、细节考究、有历史纵深感但节奏紧凑。"
+    style_notes: "决定性历史切片开场 → 关键矛盾博弈 → 呼应现实的余韵收尾。"
+    hook_preference: "极具画面感的冲突瞬间或关键人物抉择开场"
+    price_treatment: "不涉及"
+    signature: ""
+
+legacy_persona_aliases: {}
+
+audit_weights:
+  ecommerce_smell_penalty: 1.0
+  selling_point_coverage_required: true
+  require_reservation_boundary: false

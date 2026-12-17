@@ -1,4 +1,4 @@
-"""Paid traffic detection — implement D先生's comment-content similarity rule.
+"""Paid traffic detection — implement creator's comment-content similarity rule.
 
 Rule from 选题批注原文.md §84:
   "扒取爆款时要关注评论——如果评论和视频内容高度一致就可以直接扒取；

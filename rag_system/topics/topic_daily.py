@@ -1,4 +1,4 @@
-"""选题日报 (Daily Topic Brief) — 柱子哥选题策略的工程化实现.
+"""选题日报 (Daily Topic Brief) — 观点驱动选题策略的工程化实现.
 
 Every morning at 8:30, AI auto-generates a ranked topic brief from multiple
 sources with 6-dimensional scoring.
@@ -718,7 +718,7 @@ def format_daily_brief(brief: DailyBrief) -> str:
 
     lines.append("")
     lines.append("=" * 60)
-    lines.append("柱子哥提醒: 信息不值钱，观点值钱。选你有个人经验可讲的。")
+    lines.append("核心原则: 信息不值钱，观点值钱。选你有个人经验可讲的。")
     lines.append("=" * 60)
     lines.append("")
 
@@ -888,7 +888,7 @@ body{{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;back
 <div id="cards"></div>
 <div class="colophon">
 <span>{brief.date} · 每日自动更新</span>
-<span>柱子哥 · 选题策略</span>
+<span>观点优先原则 · 选题策略</span>
 </div>
 </div></div></div>
 <script>

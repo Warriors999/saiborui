@@ -128,7 +128,7 @@ def build_rule_context(category: str) -> str:
         return ""
 
     parts = [f"\n## 数据反推——{category}品类的真实表现规律\n"]
-    parts.append("以下规则来自D先生账号31条视频的真实播放数据，非主观判断：\n")
+    parts.append("以下规则来自历史基准样本库的真实播放数据，非主观判断：\n")
 
     # Hook rule
     parts.append(f"### 钩子策略（5s完播率: {p.get('avg_5s_rate', 0):.0%}）")

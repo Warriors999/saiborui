@@ -5,7 +5,7 @@ generates 3 candidate topic sets via DeepSeek, scores each on 8 dimensions,
 retries if all rounds < 65 pts, and keeps the highest-scoring set.
 Outputs JSON for _make_weekly_report.js.
 
-D先生 requirements:
+主创基准 requirements:
 - Data-driven, no manual category bias
 - Dynamic type distribution based on shopping festivals
 - Allow moderate exaggeration but data must be real
@@ -38,7 +38,7 @@ TEMPERATURES = [0.7, 0.85, 1.0]
 
 # Festival windows — each tuple: (start_m, start_d, end_m, end_d, label)
 # Pre-festival (7 days before): consumption-heavy (1干货+2消费向导+2科普)
-# Post-festival (7 days after end): D先生 rule → 3干货+2科普 or 2干货+2科普+1消费向导
+# Post-festival (7 days after end): 主创基准 rule → 3干货+2科普 or 2干货+2科普+1消费向导
 FESTIVALS = [
     (5, 25, 6, 20, "618"),
     (8, 20, 9, 15, "开学季"),
@@ -122,7 +122,7 @@ TOPIC_SELF_CHECK_PROMPT = """## 选题文案自检清单（输出前逐条核对
 6. **类型纯粹**：标题是否明确传达了一条视频只能是一种类型（科普/干货/消费向导）？
 7. **可执行性**：选题在抖音上能不能拍？（制作成本可控+无致命技术限制+受众够大）""".strip()
 
-WEEKLY_SYSTEM_PROMPT = f"""你是D先生的选题策划AI。根据本周真实热搜数据，生成下周5个视频选题。
+WEEKLY_SYSTEM_PROMPT = f"""你是主创基准的选题策划AI。根据本周真实热搜数据，生成下周5个视频选题。
 
 ## 核心原则
 
@@ -131,7 +131,7 @@ WEEKLY_SYSTEM_PROMPT = f"""你是D先生的选题策划AI。根据本周真实�
 3. {{type_distribution_text}}
 4. 干货=20-40秒实操（HOW），消费向导=客观筛选推荐（FILTER），科普=45-60秒建立认知（WHAT）
 
-## D先生选题铁律（绝对不可违反）
+## 主创基准选题铁律（绝对不可违反）
 
 ### 类型纯粹
 - 一条选题只能是一种类型。科普是WHAT，干货是HOW，消费向导是FILTER。严禁混合（如"既是科普也是干货"=不及格）
@@ -322,7 +322,7 @@ def _score_content_rules(topics: list[dict]) -> float:
 
 
 def _score_type_purity(topics: list[dict]) -> float:
-    """Penalize mixed-type topics (D先生 rule: one topic = one type only)."""
+    """Penalize mixed-type topics (主创基准 rule: one topic = one type only)."""
     score = 100
     for t in topics:
         title = t.get("title", "")
@@ -333,7 +333,7 @@ def _score_type_purity(topics: list[dict]) -> float:
         if tp == "干货":
             if any(k in title for k in ["推荐", "选购", "性价比", "哪个好", "怎么选", "哪一个"]):
                 score -= 10
-            # Price range check (D先生 rule: no cross-tier pricing)
+            # Price range check (主创基准 rule: no cross-tier pricing)
             prices = re.findall(r"(\d+)\s*[元块]", title)
             if len(prices) >= 2:
                 try:
@@ -554,7 +554,7 @@ def generate_weekly_topics() -> dict:
     result = {
         "cover": {
             "category_label": cat_label, "date": today_str, "week_range": data["week_range"],
-            "author": "D先生 · 折腾到吐 · 多品类选题",
+            "author": "主创基准 · 折腾到吐 · 多品类选题",
             "data_source": f"本周{total}条热搜数据 + 抖音热销榜 + B站天梯榜 + 竞品深度分析",
         },
         "topics": winner["topics"],

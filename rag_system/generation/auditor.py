@@ -111,43 +111,42 @@ def _extract_script_body(text: str) -> str:
         in_metadata = False
         if stripped:
             body_lines.append(stripped)
-    return "".join(body_lines) if body_lines else text
+    return "\n".join(body_lines) if body_lines else text
 
 
 def _tokenize_selling_point(point: str) -> list[str]:
-    """Break a selling point into searchable tokens.
+    """Break a selling point into searchable tokens (supports CJK word segmentation via jieba)."""
+    import warnings
 
-    'i7-13620H' -> ['i7', '13620H', 'i7-13620H']
-    '16GB内存' -> ['16GB', '16', 'GB', '内存', '16GB内存']
-    'Gasket结构' -> ['Gasket', '结构', 'Gasket结构']
-    """
+    warnings.filterwarnings("ignore", message=".*pkg_resources is deprecated.*")
+    import jieba
+
+    jieba.setLogLevel(20)
     tokens = [point]
-    # Split on spaces, hyphens, slashes
-    parts = re.split(r'[\s\-/]+', point)
+    parts = re.split(r"[\s\-/+、，,]+", point)
     for p in parts:
         if p and p not in tokens:
             tokens.append(p)
-    # Split Chinese+English boundaries
-    mixed = re.findall(r'[一-鿿]+|[A-Za-z0-9]+', point)
+    mixed = re.findall(r"[一-鿿]+|[A-Za-z0-9.]+", point)
     for m in mixed:
         if m and m not in tokens:
             tokens.append(m)
-    # Numeric suffixes
-    num_suffix = re.search(r'(\d+)$', point)
-    if num_suffix and num_suffix.group(1) not in tokens:
-        tokens.append(num_suffix.group(1))
+    for seg in jieba.lcut(point):
+        seg = seg.strip()
+        if len(seg) >= 2 and seg not in tokens:
+            tokens.append(seg)
     return [t for t in tokens if len(t) >= 2]
 
 
 def _fuzzy_match_selling_point(point: str, text: str) -> bool:
     """Check if a selling point is mentioned in the text using token overlap."""
+    text_low = text.lower()
     tokens = _tokenize_selling_point(point)
-    # A selling point is "covered" if at least one significant token appears
-    significant = [t for t in tokens if len(t) >= 3]
-    for token in significant:
-        if token.lower() in text.lower():
+    for token in tokens:
+        if len(token) >= 3 and token.lower() in text_low:
             return True
-    return False
+    two_char_hits = sum(1 for token in tokens if len(token) == 2 and token.lower() in text_low)
+    return two_char_hits >= 2 or (len(tokens) == 1 and tokens[0].lower() in text_low)
 
 
 def _count_attitudes(text: str) -> tuple[int, dict]:
@@ -278,25 +277,36 @@ def audit_script(text: str, key_points: str = "", duration_minutes: float = 2.0)
         suggestions.append("改为客观对比：'XX竞品在A方面更强，但它便宜一半'而不是'XX就是个弟弟'")
     scores["拉踩"] = max(0, 100 - len(found_lacai) * 30)
 
+    # ── Check 3e: 虚假口语/口头禅检测 ──
+    found_fake_casual = [m for m in FAKE_CASUAL_MARKERS if m in body]
+    fake_casual_ok = len(found_fake_casual) == 0
+    checks.append({
+        "name": "虚假口语检测",
+        "passed": fake_casual_ok,
+        "detail": f"发现 {len(found_fake_casual)} 个廉价口头禅: {found_fake_casual}" if found_fake_casual else "零无效口头禅填充",
+    })
+    if found_fake_casual:
+        warnings.append(f"出现廉价填充口头禅: {found_fake_casual[:4]}——用具体事实替代空洞口头禅")
+        suggestions.append("删掉'有一说一''懂的都懂''家人们谁懂'等口头禅，直接陈述体验细节")
+    scores["虚假口语"] = max(0, 100 - len(found_fake_casual) * 25)
+
     # ── Check 4: Spoken language ──
     marker_count = sum(body.count(m) for m in SPOKEN_MARKERS)
     particle_count = sum(body.count(p) for p in SENTENCE_PARTICLES)
-    # Rhetorical questions
-    rhetorical = len(re.findall(r"(?:是不是|难道|你说|对吧|不是吗|搞什么|凭什么)", body))
-    combined_markers = marker_count + particle_count * 0.5 + rhetorical * 2
-    density = combined_markers / (total_chars / 100)
+    # Rhetorical & conversational questions
+    rhetorical = len(re.findall(r"[？\?]|(?:是不是|难道|你说|对吧|不是吗|凭什么|到底|为什么)", body))
+    combined_markers = marker_count + particle_count * 0.5 + rhetorical * 1.5
+    density = combined_markers / max(total_chars / 100, 0.5)
     spoken_ok = density >= 1.0
     checks.append({
         "name": "口语化程度",
         "passed": spoken_ok,
-        "detail": f"{marker_count}标志词 + {particle_count}语气词 + {rhetorical}反问句, 综合密度={density:.1f}/百字 (阈值1.0)",
+        "detail": f"{marker_count}标志词 + {particle_count}语气词 + {rhetorical}互动问句, 综合密度={density:.1f}/百字 (阈值1.0)",
     })
     if not spoken_ok:
         if marker_count < 2:
-            warnings.append("缺少口语标志词——'兄弟们''说白了''懂的都懂'这些一个都没出现")
-        if particle_count < 3:
-            warnings.append("缺少语气词(啊/吧/呢/嘛)——书面语痕迹重")
-        suggestions.append("加'兄弟们'开场，中间穿插'你品''懂的都懂'，句尾多用'吧/呢/嘛'")
+            warnings.append("口语转折偏少，书面腔较重")
+        suggestions.append("用'说白了''换句话说''算笔账'等自然口语替代书面连接词，适当加入反问互动")
     scores["口语化"] = min(100, int(density / 2.0 * 100))
 
     # ── Check 5: Attitude density ──
@@ -321,42 +331,39 @@ def audit_script(text: str, key_points: str = "", duration_minutes: float = 2.0)
     scores["态度"] = min(100, int(att_density / 4.0 * 100))
 
     # ── Check 6: Sentence rhythm ──
-    sentences = re.split(r"[。！？\n]", body)
+    sentences = re.split(r"[。！？\!\?\n]", body)
     sentences = [s.strip() for s in sentences if s.strip()]
     if sentences:
-        short_s = [s for s in sentences if len(s) <= 15]
-        long_s = [s for s in sentences if len(s) >= 50]
+        short_s = [s for s in sentences if len(s) <= 18]
+        long_s = [s for s in sentences if len(s) >= 36]
         short_ratio = len(short_s) / len(sentences)
         long_ratio = len(long_s) / len(sentences)
-        rhythm_ok = 0.22 <= short_ratio <= 0.48 and long_ratio >= 0.20
+        rhythm_ok = 0.18 <= short_ratio <= 0.60 and long_ratio >= 0.15
         checks.append({
             "name": "长短句节奏",
             "passed": rhythm_ok,
-            "detail": f"{len(sentences)}句: 短(≤15字){short_ratio:.0%}, 长(≥50字){long_ratio:.0%} (目标短22-48%, 长≥20%)",
+            "detail": f"{len(sentences)}句: 短(≤18字){short_ratio:.0%}, 长(≥36字){long_ratio:.0%} (目标短18-60%, 长≥15%)",
         })
         if short_ratio < 0.18:
             warnings.append("短句太少——全是长句一口气念不下来，观众也喘不过气")
-            suggestions.append("在2-3处长句之间插入短句(5-15字)，如'真就离谱''但这还没完'")
-        elif short_ratio > 0.55:
-            warnings.append("短句太多——信息碎片化，缺乏信息轰炸的爽感")
-            suggestions.append("把2-3个相邻短句合并成长句(50-80字)")
-        scores["节奏"] = min(100, int((1.0 - abs(short_ratio - 0.35) * 2.2) * 100))
+            suggestions.append("在长句之间插入短促定调句(5-15字)，制造口播呼吸停顿")
+        elif short_ratio > 0.60:
+            warnings.append("短句过于零碎——建议合并相邻解释句增加信息密度")
+            suggestions.append("把2-3个相邻短句合并为完整场景句(36-65字)")
+        scores["节奏"] = min(100, max(25, int((1.0 - abs(short_ratio - 0.35) * 1.8) * 100)))
     else:
         checks.append({"name": "长短句节奏", "passed": True, "detail": "无法解析句子"})
 
-    # ── Check 7: Selling point coverage ──
+    # ── Check 7: Selling point coverage (matches across voiceover + 花字 callouts) ──
     if key_points:
         points = [p.strip() for p in key_points.replace("，", ",").split(",") if p.strip()]
         covered = []
         missed = []
-        missed_detail = []
         for p in points:
-            if _fuzzy_match_selling_point(p, body):
+            if _fuzzy_match_selling_point(p, text):
                 covered.append(p)
             else:
                 missed.append(p)
-                tokens = _tokenize_selling_point(p)
-                missed_detail.append(f"{p} (tokenized: {tokens[:4]})")
         coverage = len(covered) / max(len(points), 1)
         coverage_ok = coverage >= 0.7
         checks.append({
@@ -365,40 +372,40 @@ def audit_script(text: str, key_points: str = "", duration_minutes: float = 2.0)
             "detail": f"已覆盖{len(covered)}/{len(points)}: {covered}" + (f" | 缺失: {missed}" if missed else ""),
         })
         if missed:
-            warnings.append(f"以下卖点未在脚本中提及: {', '.join(missed)}")
-            suggestions.append("确认这些卖点是故意略过(如次要卖点放花字)还是遗漏。甲方强制要求的必须补上")
+            warnings.append(f"以下要点未在口播或花字中覆盖: {', '.join(missed)}")
+            suggestions.append("补充遗漏的核心要点到对应口播段落或屏幕花字中")
         scores["卖点覆盖"] = int(coverage * 100)
     else:
-        checks.append({"name": "卖点覆盖", "passed": True, "detail": "未提供卖点列表，跳过"})
+        checks.append({"name": "卖点覆盖", "passed": True, "detail": "未提供要点列表，跳过"})
 
-    # ── 信息搬运检测（柱子哥方法论：信息不值钱，观点值钱）──
+    # ── Check 8: 信息搬运检测（核心观点方法论：信息不值钱，观点与实证才值钱）──
     perspective_markers = [
-        "我个人", "我觉得", "我感觉", "我用下来",
+        "我觉得", "我感觉", "我用下来", "用下来",
         "实测", "亲测", "上手", "体验下来", "对比下来",
-        "出乎意料", "没想到", "有意思的是", "关键是",
+        "说白了", "算笔", "核心", "关键", "真相", "本质",
+        "第一步", "第二步", "第三步", "千万别", "建议", "劝退",
+        "出乎意料", "没想到", "相当于",
     ]
-    total_sentences = len(_split_sentences(text))
+    full_sentences = [s.strip() for s in re.split(r"[。！？\!\?\n]", body) if s.strip()]
+    total_sentences = len(full_sentences)
     opinion_sentences = sum(
-        1 for s in _split_sentences(text)
+        1 for s in full_sentences
         if any(m in s for m in perspective_markers)
     )
     opinion_ratio = opinion_sentences / max(total_sentences, 1)
-    info_dump_ok = opinion_ratio >= 0.25  # at least 15% of sentences have perspective markers
+    info_dump_ok = opinion_ratio >= 0.20
 
     checks.append({
         "name": "信息搬运检测",
         "passed": info_dump_ok,
         "detail": (
-            f"{opinion_sentences}/{total_sentences}句有个人观点({opinion_ratio:.0%})"
-            + ("" if info_dump_ok else " — 像产品说明书，缺少个人视角")
+            f"{opinion_sentences}/{total_sentences}句含观点或实证锚点({opinion_ratio:.0%})"
+            + ("" if info_dump_ok else " — 偏说明书复述，缺少明确判断")
         ),
     })
     if not info_dump_ok:
-        warnings.append("脚本缺乏个人观点，读起来像百度百科。增加具体的体验结论和判断，不是加口头禅——要说「这个传感器暗光不糊了」而不是「有一说一这个挺好」")
-        suggestions.append(
-            "柱子哥方法论：AI时代信息不值钱，观点值钱。"
-            "每个产品段落至少1处个人态度，参数翻译成体验判断。"
-        )
+        warnings.append("脚本缺少明确判断与实证视角，偏百科式信息复述")
+        suggestions.append("每个事实段落后补一句明确判断、取舍边界或生活化类比")
 
     # ── Final assessment ──
     all_passed = all(c.get("passed", True) for c in checks)

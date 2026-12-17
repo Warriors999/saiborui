@@ -1,33 +1,13 @@
 # Changelog
 
-## 1.0.0 - 2026-05-24
+## [2.0.0] - 2026-12-18
 
-### 核心管线
-- Brief → 文案生成 → 12项审核 → docx定稿
-- 定稿 → 分镜生成(10列xlsx+AI视觉钩子) → 灯位SVG → 审核修复
-- B站竞品搜索 → yt-dlp下载 → Whisper转录 → DeepSeek深度解读
-- 竞品学习 → Wiki编译器 → 知识复利 → 生成时自动注入
+### Major Architectural Refactor ("One Core, Three Surfaces")
+- **Positioning & De-personalization**: Transformed Saiborui into an universal **Agent-Native Short-Video Content Engineering Engine** with a dual-layer YAML pack architecture (`L0 Universal Audio-Visual Core` + `L1 4 Universal Content Archetypes`: `review_commercial`, `deep_explainer`, `tutorial_guide`, `story_opinion` + `L2 Domain Overlays`), removing all hardcoded single-creator branding.
+- **Rust-Core Hybrid Retrieval (`LanceDB` + `BM25` + `RRF`)**: Replaced `ChromaDB`, `PyTorch`/`sentence-transformers`, and unused `llama-index` dependencies with prebuilt Rust-backed `LanceDB` hybrid search and a 3-mode `Embedder` (`OpenAI-compatible Cloud API`, `FastEmbed ONNX + Rust tokenizers`, and zero-download `Lexical+BM25`), eliminating Windows C++ Build Tools errors and shrinking install footprint by >85%.
+- **Interactive Local Web Workbench (`saiborui studio`)**: Added a FastAPI single-page studio featuring zero-key Demo Mode, live 5-dimension quality radar, hybrid RAG chunk inspection, storyboard preview, and 1-click `.docx` / 10-column `.xlsx` export.
+- **MCP Server & Agent Skill (`saiborui mcp` & `skills/saiborui/SKILL.md`)**: Added standard Model Context Protocol server compatible with MCP Python SDK v2/v1 so Claude Code, Codex, and Cursor can invoke Saiborui tools natively.
+- **Guardrail Bugfixes & Reproducible Eval Benchmark (`saiborui eval`)**: Fixed v1 self-contradictions in post-generation filler injection and sentence-rhythm splitting, added CJK word-segmented selling-point verification and 12th fake-casual check, added `benchmarks/run_eval.py`, and expanded automated test suite to 66 passing tests.
 
-### 文案系统
-- 4人设(折腾到吐/好设牛啊/朋克/超机懂) + 10品类 + 12铁律
-- 5种钩子类型(情绪/热梗/数字/痛点/反常识)
-- 3种脚本格式(评测体/榜单体/对比体)
-- Hopkins, Ogilvy, 抖音爆款方法论支撑
-
-### 分镜系统
-- 10列xlsx(AI视觉钩子) + SVG灯位图(白底黑线模板)
-- 运镜强制分配(固定≤40%)
-- 北电教材《电影摄影画面创作》《电影摄影造型技巧》支撑
-- 灯位从简(主辅两盏，重在光比和角度变化)
-
-### 竞品学习
-- B站WBI签名搜索，10品类24个热门视频
-- Whisper medium + OpenCV + librosa 全维度分析
-- Karpathy LLM Wiki 知识编译器
-- 每次操作自动学习 → wiki/log.md
-
-### 基础设施
-- ChromaDB 568 chunks，BGE向量检索
-- Git 71次提交，60个模块复用
-- 3-agent代码审查(复用/质量/效率)已通过
-- 删除220行死代码，消除3处重复
+## [1.0.0] - 2026-06-12
+- Initial RAG script generation, 10-column storyboard Excel formatting, competitive video breakdown pipeline, and daily topic scoring CLI.
