@@ -1,32 +1,54 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>赛博瑞 Studio · 短视频内容工程工作台</title>
-  <link rel="stylesheet" href="/static/styles.css?v=2.6" />
+  <title>赛博瑞 Studio · 短视频内容工程导演台</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3.1" />
 </head>
 <body>
-  <!-- Collapsible Left Sidebar Rail -->
+  <!-- Fixed Ambient Studio Key/Rim Lighting Backdrop -->
+  <div class="cinema-backdrop" aria-hidden="true"></div>
+
+  <!-- Fixed Tactile SVG Film-Grain Overlay (pointer-events: none) -->
+  <svg class="film-grain-overlay" aria-hidden="true" focusable="false">
+    <filter id="saiboruiFilmGrain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" stitchTiles="stitch"></feTurbulence>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#saiboruiFilmGrain)"></rect>
+  </svg>
+
+  <!-- Detached Left Hardware Rack -->
   <aside class="sidebar" id="sidebar" aria-label="项目与模板导航">
     <div class="sidebar-header">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
-            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8V5a1 1 0 0 1 1-1h3"></path>
+            <path d="M16 4h3a1 1 0 0 1 1 1v3"></path>
+            <path d="M20 16v3a1 1 0 0 1-1 1h-3"></path>
+            <path d="M8 20H5a1 1 0 0 1-1-1v-3"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+            <line x1="12" y1="7" x2="12" y2="9"></line>
+            <line x1="12" y1="15" x2="12" y2="17"></line>
+            <line x1="7" y1="12" x2="9" y2="12"></line>
+            <line x1="15" y1="12" x2="17" y2="12"></line>
           </svg>
         </span>
-        <span class="brand-title">赛博瑞 Studio</span>
-        <span class="mono-tag">v2</span>
+        <div class="brand-copy">
+          <div class="brand-top-line">
+            <span class="brand-title">SAIBORUI</span>
+            <span class="mono-tag">v3.0</span>
+          </div>
+          <span class="brand-eyebrow">DIRECTOR CONSOLE</span>
+        </div>
       </div>
     </div>
 
     <div class="sidebar-scroll">
       <div class="sidebar-action-wrap">
         <button type="button" class="btn-new-project" id="btnNewProject">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           <span>新建创作项目</span>
         </button>
       </div>
@@ -51,7 +73,7 @@
           <span>质检实验室</span>
         </div>
         <button type="button" class="btn-stress-test" id="btnInjectBadDraft">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M10 2v7.31"></path>
             <path d="M14 9.3V2"></path>
             <path d="M8.5 2h7"></path>
@@ -65,7 +87,8 @@
 
     <div class="sidebar-footer">
       <button type="button" class="footer-status-btn" id="btnEngineModal" title="查看本地知识库与 MCP 服务状态">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <span class="tally-led" aria-hidden="true"></span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
           <rect x="4" y="4" width="16" height="16" rx="2"></rect>
           <rect x="9" y="9" width="6" height="6"></rect>
           <path d="M15 2v2"></path><path d="M15 20v2"></path>
@@ -75,15 +98,15 @@
         </svg>
         <span id="sidebarKbLabel">知识库 &amp; MCP 状态</span>
       </button>
-      <button type="button" class="icon-btn" id="btnThemeToggle" title="切换深浅色主题" aria-label="切换主题">
-        <svg id="themeIconSun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" class="icon-btn" id="btnThemeToggle" title="切换暗黑导演台 / 暖纸编辑模式" aria-label="切换主题">
+        <svg id="themeIconSun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="4"></circle>
           <path d="M12 2v2"></path><path d="M12 20v2"></path>
           <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
           <path d="M2 12h2"></path><path d="M20 12h2"></path>
           <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
         </svg>
-        <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg id="themeIconMoon" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
         </svg>
       </button>
@@ -92,11 +115,11 @@
 
   <!-- Main Workspace Shell -->
   <div class="workspace">
-    <!-- Top Command Bar (48px exact) -->
+    <!-- Detached Floating Glass Island Command Bar -->
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="icon-btn ghost" id="btnToggleSidebar" title="收起或展开侧栏 (Ctrl+B)" aria-label="切换侧栏">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2"></rect>
             <line x1="9" y1="3" x2="9" y2="21"></line>
           </svg>
@@ -120,23 +143,23 @@
 
       <nav class="mode-switcher" aria-label="工作流阶段">
         <button type="button" class="mode-tab active" id="tabStep1" data-step="1">
-          <span class="mode-index tabular">1</span>
+          <span class="mode-index tabular">01</span>
           <span>选题与立项</span>
         </button>
         <button type="button" class="mode-tab" id="tabStep2" data-step="2">
-          <span class="mode-index tabular">2</span>
+          <span class="mode-index tabular">02</span>
           <span>口播精修台</span>
           <span class="mode-warn-badge tabular hidden" id="mode2WarnBadge" title="未通过质检项数量">0</span>
         </button>
         <button type="button" class="mode-tab" id="tabStep3" data-step="3">
-          <span class="mode-index tabular">3</span>
+          <span class="mode-index tabular">03</span>
           <span>分镜交付表</span>
         </button>
       </nav>
 
       <div class="topbar-right">
-        <button type="button" class="btn btn-subtle" id="btnOpenTeleprompter" title="打开全屏提词器试读">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="btn btn-subtle btn-pill-subtle" id="btnOpenTeleprompter" title="打开全屏提词器试读">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="6 3 20 12 6 21 6 3"></polygon>
           </svg>
           <span>提词器试读</span>
@@ -153,18 +176,19 @@
           <div class="brief-grid">
             <!-- Left: Brief Builder -->
             <div class="brief-main">
-              <div class="stage-heading-row">
+              <div class="stage-heading-row reveal-item" style="--stagger: 0">
                 <div>
+                  <span class="eyebrow-pill">STAGE 01 · PRE-PRODUCTION</span>
                   <h2>选题与立项</h2>
                   <p>选定内容母体与核心论点，引擎将检索本地知识库并按视听铁律输出初稿。</p>
                 </div>
                 <button type="button" class="text-link-btn" id="btnSkipToEditor">
                   <span>已有现成草稿？直接进入口播精修台</span>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
                 </button>
               </div>
 
-              <div class="surface-card" id="briefCardArchetype">
+              <div class="surface-card reveal-item" id="briefCardArchetype" style="--stagger: 1">
                 <div class="card-head">
                   <h3>内容母体框架</h3>
                   <span class="card-hint">决定默认语速、叙事结构与分镜节奏</span>
@@ -172,7 +196,7 @@
                 <div class="archetype-grid" id="archetypeCards"></div>
               </div>
 
-              <div class="surface-card" id="briefCardForm">
+              <div class="surface-card reveal-item" id="briefCardForm" style="--stagger: 2">
                 <div class="card-head">
                   <h3>立项要素</h3>
                   <span class="card-hint">支持 <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 直接生成口播初稿</span>
@@ -221,7 +245,7 @@
 
                 <details class="advanced-details" id="advancedDetails">
                   <summary>
-                    <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                    <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
                     <span>高级立项参数（领域挂载 / 细分品类 / 价格锚点）</span>
                   </summary>
                   <div class="advanced-grid">
@@ -243,11 +267,11 @@
             </div>
 
             <!-- Right: Topic Radar -->
-            <aside class="radar-panel" aria-label="选题雷达">
-              <div class="surface-card radar-card">
+            <aside class="radar-panel reveal-item" style="--stagger: 2" aria-label="选题雷达">
+              <div class="surface-card radar-card topic-radar-card">
                 <div class="card-head">
                   <div class="radar-title-wrap">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"></path>
                       <path d="M4 6h.01"></path>
                       <path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"></path>
@@ -278,11 +302,11 @@
         </div>
       </section>
 
-      <!-- MODE 2: Descript-Style Editorial Paper + Docked Guardrail Inspector -->
+      <!-- MODE 2: OLED Script Monitor + Docked Guardrail Scope -->
       <section class="stage-pane stage-pane-split" id="paneStep2" aria-label="口播精修台">
         <!-- Left Scrollable Editorial Canvas -->
         <div class="editor-canvas">
-          <div class="editorial-sheet" id="editorialSheet">
+          <div class="editorial-sheet reveal-item" id="editorialSheet" style="--stagger: 0">
             <!-- Generation Loading Skeleton -->
             <div class="skeleton-overlay hidden" id="editorSkeleton" aria-live="polite">
               <div class="skeleton-header">
@@ -313,7 +337,7 @@
 
             <!-- Structured Metadata: Cover & Summary -->
             <div class="sheet-meta-block">
-              <div class="sheet-field">
+              <div class="sheet-field sheet-field-cover">
                 <div class="sheet-field-head">
                   <label for="coverInput">封面标题</label>
                   <span class="char-counter tabular" id="coverCharCounter">0 / 22 字</span>
@@ -360,7 +384,7 @@
             <div class="pacing-strip" id="pacingStrip">
               <div class="pacing-head">
                 <button type="button" class="pacing-toggle" id="btnTogglePacing" aria-expanded="true">
-                  <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                  <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
                   <span>逐句呼吸节奏分析</span>
                 </button>
                 <span class="pacing-summary tabular" id="pacingSummary">0 句</span>
@@ -391,7 +415,7 @@
                 口播 0 字 · 共 0 句 · 预计 0 秒
               </div>
               <button type="button" class="btn btn-subtle btn-sm" id="btnOpenRagDrawer">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                   <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                 </svg>
@@ -401,27 +425,28 @@
           </div>
         </div>
 
-        <!-- Right Fixed 340px Docked Guardrail Inspector -->
-        <aside class="inspector-dock" aria-label="视听规范质检面板">
+        <!-- Right Fixed 348px Docked Guardrail Telemetry Scope -->
+        <aside class="inspector-dock reveal-item" style="--stagger: 1" aria-label="视听规范质检面板">
           <div class="inspector-scroll">
             <div class="inspector-score-card">
               <div class="score-ring-wrap">
                 <svg class="score-svg" width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
-                  <circle class="score-track" cx="34" cy="34" r="28" stroke-width="5"></circle>
-                  <circle class="score-arc" id="scoreRingArc" cx="34" cy="34" r="28" stroke-width="5" stroke-dasharray="175.93" stroke-dashoffset="175.93"></circle>
+                  <circle class="score-track" cx="34" cy="34" r="28" stroke-width="4.5"></circle>
+                  <circle class="score-arc" id="scoreRingArc" cx="34" cy="34" r="28" stroke-width="4.5" stroke-dasharray="175.93" stroke-dashoffset="175.93"></circle>
                 </svg>
                 <span class="score-number tabular" id="overallScore">--</span>
               </div>
               <div class="score-verdict">
+                <span class="scope-eyebrow">GUARDRAIL TELEMETRY</span>
                 <strong id="verdictTitle">等待质检</strong>
-                <span class="tabular" id="verdictSub">尚未输入口播文稿</span>
+                <span class="tabular verdict-sub" id="verdictSub">尚未输入口播文稿</span>
               </div>
             </div>
 
             <div class="radar-bars" id="radarBars"></div>
 
             <button type="button" class="btn btn-accent-soft btn-full" id="btnAutoFix">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
                 <path d="M5 3v4"></path><path d="M19 17v4"></path><path d="M3 5h4"></path><path d="M17 19h4"></path>
               </svg>
@@ -438,7 +463,7 @@
 
             <details class="passed-details" id="passedDetails">
               <summary>
-                <svg class="chevron-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                <svg class="chevron-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
                 <span id="passedSummary">查看已通过的规范检查 (0 项)</span>
               </summary>
               <div class="passed-checks-list" id="passedList"></div>
@@ -451,11 +476,12 @@
       <section class="stage-pane" id="paneStep3" aria-label="分镜交付表">
         <div class="stage-scroll">
           <div class="storyboard-wrap">
-            <!-- Top Compact Summary + SVG Lighting Schematic -->
-            <div class="sb-header-grid">
+            <!-- Top Compact Summary + ARRI Overhead Studio Lighting Plot -->
+            <div class="sb-header-grid reveal-item" style="--stagger: 0">
               <div class="surface-card sb-summary-card">
                 <div class="sb-title-row">
                   <div>
+                    <span class="eyebrow-pill">STAGE 03 · PRODUCTION SHEET</span>
                     <h2 id="sbTitleHeading">拍摄执行分镜表</h2>
                     <p id="sbSubHeading">创作母体与执笔人设</p>
                   </div>
@@ -471,39 +497,75 @@
                   </div>
                   <div class="kpi-item">
                     <span class="kpi-label">口播质检分</span>
-                    <strong class="kpi-val tabular" id="sbStatScore">-- 分</strong>
+                    <strong class="kpi-val tabular kpi-score" id="sbStatScore">-- 分</strong>
                   </div>
                 </div>
               </div>
 
               <div class="surface-card sb-lighting-card">
                 <div class="lighting-schematic-wrap">
-                  <!-- Crisp Top-Down 3-Point Studio Lighting Schematic SVG -->
-                  <svg class="lighting-svg" viewBox="0 0 260 128" role="img" aria-label="三点布光俯视示意图">
-                    <rect x="4" y="4" width="252" height="120" rx="8" class="ls-room"></rect>
-                    <!-- Sightlines & Light Beams -->
-                    <line x1="130" y1="104" x2="130" y2="56" class="ls-axis" stroke-dasharray="3 3"></line>
-                    <polygon points="196,92 136,52 148,44" class="ls-beam-key"></polygon>
-                    <polygon points="62,90 118,52 126,60" class="ls-beam-fill"></polygon>
-                    <polygon points="174,18 134,42 126,38" class="ls-beam-rim"></polygon>
-                    <!-- Subject -->
-                    <circle cx="130" cy="48" r="12" class="ls-subject"></circle>
-                    <text x="130" y="51" text-anchor="middle" class="ls-label-strong">主体</text>
-                    <!-- Camera A -->
-                    <rect x="116" y="98" width="28" height="16" rx="3" class="ls-cam"></rect>
-                    <text x="130" y="109" text-anchor="middle" class="ls-label-cam">机位A</text>
-                    <!-- Key Light 45 deg -->
-                    <circle cx="202" cy="92" r="7" class="ls-key"></circle>
-                    <text x="202" y="112" text-anchor="middle" class="ls-label">主灯 45°</text>
-                    <!-- Fill Light -->
-                    <circle cx="58" cy="92" r="6" class="ls-fill"></circle>
-                    <text x="58" y="112" text-anchor="middle" class="ls-label">柔光辅灯</text>
-                    <!-- Rim Light -->
-                    <circle cx="182" cy="18" r="5.5" class="ls-rim"></circle>
-                    <text x="218" y="21" text-anchor="middle" class="ls-label">轮廓逆光</text>
+                  <!-- ARRI / Cinema Overhead Studio Lighting Plot SVG -->
+                  <svg class="lighting-svg" viewBox="0 0 272 134" role="img" aria-label="三点布光俯视示意图">
+                    <defs>
+                      <pattern id="plotGrid" width="16" height="16" patternUnits="userSpaceOnUse">
+                        <path d="M 16 0 L 0 0 0 16" fill="none" class="ls-grid-line"></path>
+                      </pattern>
+                      <linearGradient id="keyBeamGrad" x1="100%" y1="100%" x2="0%" y2="0%">
+                        <stop offset="0%" stop-color="#E5A93C" stop-opacity="0.46"></stop>
+                        <stop offset="100%" stop-color="#E5A93C" stop-opacity="0.02"></stop>
+                      </linearGradient>
+                      <linearGradient id="fillBeamGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#8AB4F8" stop-opacity="0.30"></stop>
+                        <stop offset="100%" stop-color="#8AB4F8" stop-opacity="0.02"></stop>
+                      </linearGradient>
+                      <linearGradient id="rimBeamGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#2ECC8F" stop-opacity="0.38"></stop>
+                        <stop offset="100%" stop-color="#2ECC8F" stop-opacity="0.02"></stop>
+                      </linearGradient>
+                    </defs>
+                    <!-- Technical Stage Floor -->
+                    <rect x="4" y="4" width="264" height="126" rx="9" class="ls-room"></rect>
+                    <rect x="4" y="4" width="264" height="126" rx="9" fill="url(#plotGrid)"></rect>
+                    <!-- Precision Corner Crosshairs (+) -->
+                    <g class="ls-crosshair">
+                      <path d="M13 16h6M16 13v6"></path>
+                      <path d="M253 16h6M256 13v6"></path>
+                      <path d="M13 118h6M16 115v6"></path>
+                      <path d="M253 118h6M256 115v6"></path>
+                    </g>
+                    <!-- Camera Frustum Cone & Optical Axis -->
+                    <polygon points="136,102 104,50 168,50" class="ls-frustum"></polygon>
+                    <line x1="136" y1="104" x2="136" y2="34" class="ls-axis" stroke-dasharray="3 3"></line>
+                    <!-- Volumetric Lighting Beams -->
+                    <polygon points="210,92 128,60 150,36" fill="url(#keyBeamGrad)"></polygon>
+                    <polygon points="62,92 122,38 144,60" fill="url(#fillBeamGrad)"></polygon>
+                    <polygon points="188,20 124,42 146,52" fill="url(#rimBeamGrad)"></polygon>
+                    <!-- Rim Arc Highlight -->
+                    <path d="M126 39 A15 15 0 0 1 147 41" fill="none" class="ls-rim-arc"></path>
+                    <!-- Subject Reticle -->
+                    <circle cx="136" cy="50" r="16" class="ls-subject-ring" stroke-dasharray="2 3"></circle>
+                    <circle cx="136" cy="50" r="11" class="ls-subject"></circle>
+                    <text x="136" y="53" text-anchor="middle" class="ls-label-strong">主体</text>
+                    <!-- Camera A Body + Lens -->
+                    <rect x="130" y="96" width="12" height="5" rx="1.5" class="ls-cam-lens"></rect>
+                    <rect x="118" y="100" width="36" height="17" rx="3.5" class="ls-cam"></rect>
+                    <text x="136" y="111.5" text-anchor="middle" class="ls-label-cam">机位 A</text>
+                    <!-- Key Light 45 deg Softbox -->
+                    <g transform="translate(212,92) rotate(-42)">
+                      <rect x="-8" y="-4" width="16" height="8" rx="2" class="ls-key"></rect>
+                    </g>
+                    <text x="214" y="116" text-anchor="middle" class="ls-label ls-label-key">主灯 45°</text>
+                    <!-- Fill Light Softbox -->
+                    <g transform="translate(60,92) rotate(42)">
+                      <rect x="-7" y="-3.5" width="14" height="7" rx="2" class="ls-fill"></rect>
+                    </g>
+                    <text x="58" y="116" text-anchor="middle" class="ls-label">柔光辅灯</text>
+                    <!-- Rim Backlight Fixture -->
+                    <circle cx="190" cy="20" r="5" class="ls-rim"></circle>
+                    <text x="228" y="23" text-anchor="middle" class="ls-label">轮廓逆光</text>
                   </svg>
                   <div class="lighting-caption">
-                    <span class="lighting-tag">三点布光标准</span>
+                    <span class="lighting-tag">OVERHEAD PLOT · 3-POINT</span>
                     <p id="sbLightingDesc">主灯:右前45°柔光箱 | 辅灯:左侧补光(主辅比3:1) | 色温:5600K</p>
                   </div>
                 </div>
@@ -511,14 +573,14 @@
             </div>
 
             <!-- Storyboard Toolbar -->
-            <div class="sb-toolbar">
+            <div class="sb-toolbar reveal-item" style="--stagger: 1">
               <div class="sb-toolbar-left">
                 <button type="button" class="btn btn-subtle btn-sm" id="btnAddShot">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                   <span>新增镜头</span>
                 </button>
                 <button type="button" class="btn btn-subtle btn-sm" id="btnResyncStoryboard">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
                     <path d="M21 3v5h-5"></path>
                     <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
@@ -534,8 +596,8 @@
             </div>
 
             <!-- Empty State for Storyboard -->
-            <div class="surface-card sb-empty-state hidden" id="sbEmptyState">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <div class="surface-card sb-empty-state hidden reveal-item" id="sbEmptyState" style="--stagger: 2">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="2" y="4" width="20" height="16" rx="2"></rect>
                 <path d="M7 4v16"></path><path d="M17 4v16"></path>
                 <path d="M2 8h5"></path><path d="M2 16h5"></path>
@@ -544,13 +606,18 @@
               <strong>尚未排布分镜镜头</strong>
               <p>可从当前口播稿一键同步生成标准镜头，或手动新增空白分镜行。</p>
               <div class="sb-empty-actions">
-                <button type="button" class="btn btn-primary btn-sm" id="btnEmptySyncSb">从口播稿同步分镜</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnEmptySyncSb">
+                  <span>从口播稿同步分镜</span>
+                  <span class="btn-icon-orb" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                  </span>
+                </button>
                 <button type="button" class="btn btn-subtle btn-sm" id="btnEmptyAddShot">手动新增首镜</button>
               </div>
             </div>
 
             <!-- Inline Editable Production Table -->
-            <div class="surface-card sb-table-card" id="sbTableCard">
+            <div class="surface-card sb-table-card reveal-item" id="sbTableCard" style="--stagger: 2">
               <div class="sb-table-scroll">
                 <table class="sb-table">
                   <thead>
@@ -578,13 +645,13 @@
     <div class="tp-topbar">
       <div class="tp-group">
         <button type="button" class="tp-btn tp-btn-primary" id="btnTpPlayPause">
-          <svg id="tpIconPlay" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
-          <svg id="tpIconPause" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+          <svg id="tpIconPlay" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+          <svg id="tpIconPause" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
           <span id="tpPlayLabel">开始滚动</span>
           <kbd>Space</kbd>
         </button>
         <button type="button" class="tp-btn" id="btnTpReset" title="回到开头 (R)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
           <span>重置</span>
           <kbd>R</kbd>
         </button>
@@ -604,7 +671,7 @@
         </div>
 
         <button type="button" class="tp-btn" id="btnTpMirror" aria-pressed="false">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"></path>
             <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"></path>
             <path d="M12 20v2"></path><path d="M12 14v2"></path><path d="M12 8v2"></path><path d="M12 2v2"></path>
@@ -636,11 +703,11 @@
 
   <!-- Shared Modal / Drawer Backdrop (KB & MCP Status, RAG Methodology) -->
   <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-dialog" id="modalDialog">
+    <div class="modal-dialog modal-card" id="modalDialog">
       <div class="modal-head">
         <h3 id="modalTitle">系统状态</h3>
         <button type="button" class="icon-btn ghost" id="btnCloseModal" aria-label="关闭弹窗">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
       <div class="modal-body" id="modalBody"></div>
@@ -664,6 +731,6 @@
   <!-- Crisp Toast Stack -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="/static/app.js?v=2.6"></script>
+  <script src="/static/app.js?v=3.1"></script>
 </body>
 </html>
