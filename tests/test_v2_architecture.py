@@ -117,14 +117,113 @@ def test_studio_fastapi_endpoints():
 
     client = TestClient(create_studio_app())
     assert client.get("/").status_code == 200
+    assert client.get("/static/styles.css").status_code == 200
+    assert client.get("/static/app.js").status_code == 200
 
     meta = client.get("/api/meta")
     assert meta.status_code == 200
-    assert meta.json()["version"] == "2.0.0"
+    meta_json = meta.json()
+    assert meta_json["version"] == "2.0.0"
+    assert isinstance(meta_json.get("seed_topics"), list) and len(meta_json["seed_topics"]) >= 10
+    sample_topic = meta_json["seed_topics"][0]
+    for key in ("group", "archetype_id", "domain_id", "category", "key_points"):
+        assert key in sample_topic and sample_topic[key]
+    assert len(sample_topic["key_points"]) == 3
 
     search_res = client.post("/api/search", json={"query": "剪辑节奏 钩子", "top_k": 3})
     assert search_res.status_code == 200
     assert search_res.json()["count"] >= 1
+
+
+def test_studio_static_has_zero_unicode_emojis():
+    import re
+
+    static_dir = PROJECT_ROOT / "rag_system" / "studio" / "static"
+    emoji_re = re.compile(
+        "["
+        "\U0001F000-\U0001FAFF"
+        "\U00002600-\U000027BF"
+        "\U00002300-\U000023FF"
+        "\U00002B00-\U00002BFF"
+        "\U0000FE0F"
+        "]"
+    )
+    for fname in ("index.html", "styles.css", "app.js"):
+        fpath = static_dir / fname
+        assert fpath.exists(), f"Missing static file: {fpath}"
+        text = fpath.read_text(encoding="utf-8")
+        hits = emoji_re.findall(text)
+        assert not hits, f"Found forbidden Unicode emoji/symbol chars in {fname}: {hits}"
+
+
+def test_studio_export_writes_edited_storyboard_to_10col_xlsx():
+    from fastapi.testclient import TestClient
+    from openpyxl import load_workbook
+
+    from rag_system.engine import DEMO_PRESETS
+    from rag_system.studio.app import EXPORT_DIR, create_studio_app
+
+    client = TestClient(create_studio_app())
+    preset = DEMO_PRESETS["review_commercial"]
+
+    edited_sb = {
+        "metadata": {
+            "product_name": preset["product_name"],
+            "title": "自定义分镜导出测试",
+            "archetype": "review_commercial",
+            "persona": preset["persona"],
+            "lighting_setup": "主灯:右前45°柔光箱 | 辅灯:左侧补光 | 色温:5600K",
+        },
+        "shots": [
+            {
+                "shot_number": 99,
+                "jingbie": "大特写",
+                "yunjing": "慢推",
+                "visual": "自定义镜头画面：CNC铝壳倒角逆光金属拉丝质感",
+                "ai_hook_prompt": "金属冷光高反差开场钩子",
+                "voiceover": "三百多块钱的磁轴键盘居然直接上了全铝机身？",
+                "duration": 4.5,
+                "huazi": "自定义花字：0.02mm 极速断触",
+                "audio": "清脆机械微动声",
+                "lighting": "主灯45°硬光打亮倒角",
+                "notes": "重点拍金属质感",
+            }
+        ],
+    }
+
+    resp = client.post(
+        "/api/export",
+        json={
+            "script_text": preset["demo_script"],
+            "product_name": preset["product_name"],
+            "archetype_id": "review_commercial",
+            "persona": preset["persona"],
+            "key_points": preset["key_points"],
+            "storyboard": edited_sb,
+        },
+    )
+    assert resp.status_code == 200
+    payload = resp.json()
+    xlsx_path = EXPORT_DIR / payload["xlsx_filename"]
+    docx_path = EXPORT_DIR / payload["docx_filename"]
+    assert xlsx_path.exists()
+    assert docx_path.exists()
+
+    try:
+        wb = load_workbook(xlsx_path)
+        ws = wb["分镜脚本"]
+        # Row 5 is shot #1: A=shot_number, B=framing(jingbie | yunjing), C=visual, D=ai_hook, G=huazi
+        assert ws["A5"].value == "1"
+        assert "大特写" in str(ws["B5"].value) and "慢推" in str(ws["B5"].value)
+        assert ws["C5"].value == "自定义镜头画面：CNC铝壳倒角逆光金属拉丝质感"
+        assert ws["D5"].value == "金属冷光高反差开场钩子"
+        assert ws["G5"].value == "自定义花字：0.02mm 极速断触"
+    finally:
+        # Clean up test export artifacts
+        if xlsx_path.exists():
+            xlsx_path.unlink()
+        if docx_path.exists():
+            docx_path.unlink()
 
 
 def test_mcp_server_registers_core_tools():

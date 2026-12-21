@@ -4,1268 +4,666 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>赛博瑞 Studio · 短视频内容工程工作台</title>
-  <style>
-    :root, [data-theme="light"] {
-      --bg-app: #f5f6f5;
-      --bg-sidebar: #eef0ee;
-      --bg-surface: #ffffff;
-      --bg-subtle: #f8f9f8;
-      --bg-hover: #edf2ef;
-      --border: #e2e6e3;
-      --border-strong: #cbd3ce;
-      --text-primary: #141a17;
-      --text-secondary: #526059;
-      --text-muted: #85938c;
-      --accent: #167c52;
-      --accent-hover: #116341;
-      --accent-soft: #e6f4ed;
-      --accent-border: #9bd6bc;
-      --warn: #c27803;
-      --warn-soft: #fef6e6;
-      --danger: #d92d20;
-      --danger-soft: #fef2f2;
-      --shadow-sm: 0 1px 2px rgba(16, 24, 20, 0.04);
-      --shadow-md: 0 6px 20px rgba(16, 24, 20, 0.06);
-    }
-
-    [data-theme="dark"] {
-      --bg-app: #0e1211;
-      --bg-sidebar: #131816;
-      --bg-surface: #171e1c;
-      --bg-subtle: #121715;
-      --bg-hover: #1e2825;
-      --border: #26312d;
-      --border-strong: #35453f;
-      --text-primary: #edf2f0;
-      --text-secondary: #a1b0aa;
-      --text-muted: #6c7c75;
-      --accent: #36b37e;
-      --accent-hover: #2d9d6e;
-      --accent-soft: rgba(54, 179, 126, 0.14);
-      --accent-border: rgba(54, 179, 126, 0.42);
-      --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.13);
-      --danger: #f87171;
-      --danger-soft: rgba(248, 113, 113, 0.13);
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
-      background: var(--bg-app);
-      color: var(--text-primary);
-      height: 100vh;
-      display: flex;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ── Left Sidebar Rail ── */
-    aside.sidebar {
-      width: 244px;
-      flex-shrink: 0;
-      background: var(--bg-sidebar);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 18px 14px;
-      user-select: none;
-    }
-    .brand {
-      display: flex; align-items: center; gap: 10px;
-      padding: 4px 8px 16px; border-bottom: 1px solid var(--border);
-    }
-    .brand-mark {
-      width: 32px; height: 32px; border-radius: 8px;
-      background: var(--accent); color: #fff;
-      display: grid; place-items: center; font-weight: 700; font-size: 15px;
-    }
-    .brand-text h1 { font-size: 15px; font-weight: 700; line-height: 1.2; }
-    .brand-text span { font-size: 11.5px; color: var(--text-muted); }
-
-    .nav-section { margin-top: 18px; }
-    .nav-label {
-      font-size: 11px; font-weight: 600; color: var(--text-muted);
-      letter-spacing: 0.5px; padding: 0 8px 8px; text-transform: uppercase;
-    }
-    .nav-item {
-      width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
-      padding: 9px 10px; border-radius: 8px; cursor: pointer;
-      color: var(--text-secondary); font-size: 13px; display: flex; flex-direction: column; gap: 2px;
-      transition: all 0.14s ease; margin-bottom: 4px; font-family: inherit;
-    }
-    .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
-    .nav-item.active {
-      background: var(--bg-surface); color: var(--text-primary);
-      border-color: var(--border); box-shadow: var(--shadow-sm); font-weight: 600;
-    }
-    .nav-item small { font-size: 11px; color: var(--text-muted); font-weight: 400; }
-
-    .btn-new-proj {
-      width: 100%; padding: 9px 12px; border-radius: 8px; margin-top: 14px;
-      border: 1px dashed var(--border-strong); background: var(--bg-surface);
-      color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer;
-      transition: all 0.15s; font-family: inherit;
-    }
-    .btn-new-proj:hover { border-color: var(--accent); color: var(--accent); }
-
-    .btn-bad-sample {
-      width: 100%; text-align: left; padding: 9px 10px; border-radius: 8px; margin-top: 8px;
-      border: 1px solid var(--border); background: var(--warn-soft);
-      color: var(--warn); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
-    }
-    .btn-bad-sample:hover { filter: brightness(0.97); }
-
-    .sidebar-footer {
-      border-top: 1px solid var(--border); padding-top: 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    }
-    .engine-pill {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
-      color: var(--text-secondary); background: var(--bg-surface); border: 1px solid var(--border);
-      padding: 6px 10px; border-radius: 99px; cursor: pointer; flex: 1;
-    }
-    .engine-pill:hover { border-color: var(--accent); }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-    .icon-btn {
-      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg-surface); color: var(--text-secondary); cursor: pointer; font-size: 14px;
-    }
-
-    /* ── Main Workspace Shell ── */
-    .workspace {
-      flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
-    }
-
-    /* ── Top Stepper Header ── */
-    header.topbar {
-      height: 62px; flex-shrink: 0;
-      background: var(--bg-surface); border-bottom: 1px solid var(--border);
-      padding: 0 28px; display: flex; align-items: center; justify-content: space-between;
-    }
-    .proj-breadcrumb {
-      font-size: 13.5px; font-weight: 600; color: var(--text-primary);
-      max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .stepper {
-      display: flex; align-items: center; gap: 6px;
-      background: var(--bg-subtle); padding: 4px; border-radius: 10px; border: 1px solid var(--border);
-    }
-    .step-tab {
-      display: flex; align-items: center; gap: 7px;
-      padding: 7px 16px; border-radius: 7px; border: none; background: transparent;
-      color: var(--text-secondary); font-size: 13px; font-weight: 500; cursor: pointer;
-      font-family: inherit; transition: all 0.15s;
-    }
-    .step-tab:hover { color: var(--text-primary); }
-    .step-tab.active {
-      background: var(--bg-surface); color: var(--text-primary); font-weight: 600;
-      box-shadow: var(--shadow-sm);
-    }
-    .step-num {
-      width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 700;
-      display: grid; place-items: center; background: var(--border); color: var(--text-secondary);
-    }
-    .step-tab.active .step-num { background: var(--accent); color: #fff; }
-    .step-arrow { color: var(--text-muted); font-size: 12px; }
-
-    .topbar-actions { display: flex; align-items: center; gap: 10px; }
-
-    /* ── Buttons ── */
-    .btn {
-      padding: 8px 15px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg-surface); color: var(--text-primary);
-      font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
-      display: inline-flex; align-items: center; gap: 6px; transition: all 0.14s;
-    }
-    .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
-    .btn-primary {
-      background: var(--accent); border-color: var(--accent); color: #fff;
-    }
-    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-    .btn-soft {
-      background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);
-    }
-    .btn-soft:hover { filter: brightness(0.97); }
-
-    /* ── Stage Containers ── */
-    .stage-viewport {
-      flex: 1; overflow-y: auto; padding: 28px 32px;
-    }
-    .stage-pane { display: none; }
-    .stage-pane.active { display: block; animation: fadeIn 0.16s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* ── STAGE 1: Brief & Strategy (Focused Centered Wizard) ── */
-    .wizard-wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
-    .page-heading h2 { font-size: 21px; font-weight: 700; margin-bottom: 4px; }
-    .page-heading p { font-size: 13.5px; color: var(--text-secondary); }
-
-    .surface-card {
-      background: var(--bg-surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 22px 24px; box-shadow: var(--shadow-sm);
-    }
-    .section-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
-    .section-hint { font-size: 12px; font-weight: 400; color: var(--text-muted); }
-
-    .archetype-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .arch-card {
-      text-align: left; padding: 15px 16px; border-radius: 10px; cursor: pointer;
-      background: var(--bg-subtle); border: 1.5px solid var(--border);
-      transition: all 0.15s; font-family: inherit; color: var(--text-primary);
-    }
-    .arch-card:hover { border-color: var(--border-strong); background: var(--bg-surface); }
-    .arch-card.selected {
-      background: var(--accent-soft); border-color: var(--accent);
-    }
-    .arch-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .arch-card-head strong { font-size: 14.5px; font-weight: 700; }
-    .arch-rate { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border); }
-    .arch-card p { font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
-
-    .form-group { margin-bottom: 16px; }
-    .form-group:last-child { margin-bottom: 0; }
-    .form-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; color: var(--text-primary); }
-    .form-sub { font-weight: 400; color: var(--text-muted); font-size: 12px; margin-left: 6px; }
-
-    .input-text, .input-area, .input-select {
-      width: 100%; background: var(--bg-subtle); color: var(--text-primary);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px 13px; font-size: 14px; font-family: inherit; transition: border-color 0.15s, background 0.15s;
-    }
-    .input-text:focus, .input-area:focus, .input-select:focus {
-      outline: none; border-color: var(--accent); background: var(--bg-surface);
-    }
-
-    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pill-opt {
-      padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border);
-      background: var(--bg-subtle); color: var(--text-secondary);
-      font-size: 12.5px; font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.14s;
-    }
-    .pill-opt:hover { border-color: var(--border-strong); color: var(--text-primary); }
-    .pill-opt.selected {
-      background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
-    }
-
-    details.adv-box {
-      margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px;
-    }
-    details.adv-box summary {
-      font-size: 12.5px; color: var(--text-secondary); cursor: pointer; font-weight: 500;
-    }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 12px; }
-
-    .wizard-footer {
-      display: flex; align-items: center; justify-content: space-between; padding-top: 4px;
-    }
-
-    /* ── STAGE 2: Editorial Script & Guardrails (65% Paper + 35% Inspector) ── */
-    .editor-layout {
-      max-width: 1320px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr 370px; gap: 22px; align-items: start;
-    }
-    @media (max-width: 1100px) { .editor-layout { grid-template-columns: 1fr; } }
-
-    .paper-card {
-      background: var(--bg-surface); border: 1px solid var(--border);
-      border-radius: 14px; box-shadow: var(--shadow-sm); overflow: hidden;
-    }
-    .paper-meta-bar {
-      padding: 16px 24px; background: var(--bg-subtle); border-bottom: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .meta-line { display: flex; align-items: center; gap: 10px; }
-    .meta-tag {
-      font-size: 11.5px; font-weight: 700; color: var(--accent);
-      background: var(--accent-soft); padding: 3px 9px; border-radius: 6px; flex-shrink: 0;
-    }
-    .meta-input {
-      flex: 1; border: none; background: transparent; color: var(--text-primary);
-      font-size: 15.5px; font-weight: 700; font-family: inherit; padding: 3px 6px; border-radius: 6px;
-    }
-    .meta-input.sub { font-size: 13.5px; font-weight: 400; color: var(--text-secondary); }
-    .meta-input:focus { outline: none; background: var(--bg-surface); box-shadow: 0 0 0 1px var(--accent); }
-
-    .flagged-banner {
-      padding: 10px 24px; background: var(--danger-soft); border-bottom: 1px solid var(--border);
-      font-size: 12.5px; display: none; align-items: center; flex-wrap: wrap; gap: 6px;
-    }
-    .flagged-banner.show { display: flex; }
-    .flag-chip {
-      padding: 2px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 600;
-      background: var(--bg-surface); border: 1px solid var(--border);
-    }
-    .flag-chip.error { color: var(--danger); border-color: rgba(217, 45, 32, 0.35); }
-    .flag-chip.warn { color: var(--warn); border-color: rgba(194, 120, 3, 0.35); }
-
-    .paper-body-wrap { padding: 20px 26px; }
-    .paper-textarea {
-      width: 100%; min-height: 360px; border: none; background: transparent;
-      color: var(--text-primary); font-size: 15.5px; line-height: 1.9;
-      font-family: inherit; resize: vertical;
-    }
-    .paper-textarea:focus { outline: none; }
-
-    .paper-huazi-bar {
-      padding: 14px 24px; border-top: 1px solid var(--border); background: var(--bg-subtle);
-    }
-    .huazi-header { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; display: flex; justify-content: space-between; }
-    .paper-stats-footer {
-      padding: 10px 24px; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; color: var(--text-muted); background: var(--bg-surface);
-    }
-
-    /* Right Quality Inspector */
-    .inspector-card {
-      background: var(--bg-surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; box-shadow: var(--shadow-sm);
-      display: flex; flex-direction: column; gap: 16px; position: sticky; top: 0;
-    }
-    .score-header { display: flex; align-items: center; gap: 16px; }
-    .score-ring {
-      width: 74px; height: 74px; border-radius: 50%;
-      display: grid; place-items: center; flex-shrink: 0;
-      border: 4px solid var(--accent); background: var(--accent-soft);
-    }
-    .score-ring.warn { border-color: var(--warn); background: var(--warn-soft); }
-    .score-ring span { font-size: 26px; font-weight: 800; color: var(--text-primary); }
-    .score-verdict h3 { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
-    .score-verdict p { font-size: 12.5px; color: var(--text-secondary); }
-
-    .radar-bars { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
-    .r-row { display: grid; grid-template-columns: 92px 1fr 32px; align-items: center; gap: 8px; font-size: 12px; }
-    .r-track { height: 6px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
-    .r-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
-
-    .issues-box { display: flex; flex-direction: column; gap: 8px; }
-    .issue-item {
-      padding: 10px 12px; border-radius: 9px; background: var(--warn-soft);
-      border: 1px solid rgba(194, 120, 3, 0.28); font-size: 12.5px;
-    }
-    .issue-item strong { color: var(--warn); display: block; margin-bottom: 2px; }
-    .all-pass-banner {
-      padding: 12px 14px; border-radius: 9px; background: var(--accent-soft);
-      border: 1px solid var(--accent-border); color: var(--accent); font-size: 13px; font-weight: 600;
-    }
-
-    details.passed-drawer summary {
-      font-size: 12px; color: var(--text-muted); cursor: pointer; padding: 4px 0;
-    }
-    .passed-item {
-      display: flex; justify-content: space-between; font-size: 12px;
-      padding: 5px 0; border-bottom: 1px dashed var(--border); color: var(--text-secondary);
-    }
-
-    /* ── STAGE 3: Storyboard & Export ── */
-    .sb-container { max-width: 1260px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-    .sb-top-grid { display: grid; grid-template-columns: 1fr 420px; gap: 18px; }
-    @media (max-width: 1024px) { .sb-top-grid { grid-template-columns: 1fr; } }
-
-    .stat-strip { display: flex; gap: 24px; margin-top: 14px; }
-    .stat-block span { display: block; font-size: 12px; color: var(--text-muted); }
-    .stat-block strong { font-size: 22px; font-weight: 800; color: var(--text-primary); }
-
-    .lighting-card {
-      display: flex; align-items: center; gap: 16px;
-      background: var(--bg-surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px 20px;
-    }
-
-    .sb-table-card {
-      background: var(--bg-surface); border: 1px solid var(--border);
-      border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm);
-    }
-    table.sb-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    table.sb-table th {
-      text-align: left; padding: 12px 14px; background: var(--bg-subtle);
-      border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); font-weight: 600;
-    }
-    table.sb-table td {
-      padding: 13px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.55;
-    }
-    table.sb-table tr:last-child td { border-bottom: none; }
-    .shot-badge {
-      display: inline-block; padding: 2px 8px; border-radius: 6px;
-      background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap;
-    }
-    .huazi-pill {
-      display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 5px;
-      background: var(--warn-soft); color: var(--warn); font-size: 11.5px; font-weight: 600;
-    }
-    .timecode { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
-
-    /* ── Slide-over Modal for RAG & Engine Status ── */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.42);
-      display: none; place-items: center; z-index: 100; padding: 20px;
-    }
-    .modal-backdrop.open { display: grid; }
-    .modal-panel {
-      background: var(--bg-surface); border: 1px solid var(--border);
-      border-radius: 14px; width: 100%; max-width: 640px; max-height: 82vh;
-      overflow-y: auto; padding: 24px; box-shadow: var(--shadow-md);
-    }
-    .code-pre {
-      background: var(--bg-subtle); border: 1px solid var(--border);
-      padding: 12px; border-radius: 8px; font-size: 12px; overflow-x: auto; margin-top: 8px;
-      font-family: ui-monospace, Consolas, monospace;
-    }
-    .toast-floating {
-      position: fixed; bottom: 22px; right: 26px; z-index: 90;
-      background: var(--text-primary); color: var(--bg-surface);
-      padding: 10px 16px; border-radius: 9px; font-size: 13px; font-weight: 500;
-      box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity 0.2s;
-    }
-    .toast-floating.show { opacity: 1; }
-  </style>
+  <link rel="stylesheet" href="/static/styles.css?v=2.6" />
 </head>
 <body>
-
-  <!-- Left Navigation Rail -->
-  <aside class="sidebar">
-    <div>
+  <!-- Collapsible Left Sidebar Rail -->
+  <aside class="sidebar" id="sidebar" aria-label="项目与模板导航">
+    <div class="sidebar-header">
       <div class="brand">
-        <div class="brand-mark">瑞</div>
-        <div class="brand-text">
-          <h1>赛博瑞 Studio</h1>
-          <span>短视频内容工程工作台</span>
-        </div>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+        </span>
+        <span class="brand-title">赛博瑞 Studio</span>
+        <span class="mono-tag">v2</span>
       </div>
+    </div>
 
-      <button class="btn-new-proj" onclick="startBlankProject()">＋ 新建空白创作项目</button>
-
-      <div class="nav-section">
-        <div class="nav-label">四大母体示范项目</div>
-        <div id="presetNavList"></div>
-      </div>
-
-      <div class="nav-section">
-        <div class="nav-label">质检能力实测</div>
-        <button class="btn-bad-sample" onclick="injectBadAiDraft()">
-          🧪 注入一段典型 AI 烂稿<br/>
-          <span style="font-weight:400;opacity:0.85">体验一键去 AI 味前后对比</span>
+    <div class="sidebar-scroll">
+      <div class="sidebar-action-wrap">
+        <button type="button" class="btn-new-project" id="btnNewProject">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>新建创作项目</span>
         </button>
       </div>
+
+      <section class="sidebar-section">
+        <div class="sidebar-label">
+          <span>我的本地草稿</span>
+          <span class="sidebar-count tabular" id="localDraftCount">0</span>
+        </div>
+        <div class="draft-list" id="localDraftList"></div>
+      </section>
+
+      <section class="sidebar-section">
+        <div class="sidebar-label">
+          <span>四大母体范本</span>
+        </div>
+        <div class="preset-list" id="presetNavList"></div>
+      </section>
+
+      <section class="sidebar-section">
+        <div class="sidebar-label">
+          <span>质检实验室</span>
+        </div>
+        <button type="button" class="btn-stress-test" id="btnInjectBadDraft">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 2v7.31"></path>
+            <path d="M14 9.3V2"></path>
+            <path d="M8.5 2h7"></path>
+            <path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path>
+            <path d="M5.52 16h12.96"></path>
+          </svg>
+          <span>注入典型 AI 烂稿</span>
+        </button>
+      </section>
     </div>
 
     <div class="sidebar-footer">
-      <button class="engine-pill" onclick="openEngineModal()">
-        <span class="dot"></span>
-        <span id="sidebarEngineText">本地引擎已就绪</span>
+      <button type="button" class="footer-status-btn" id="btnEngineModal" title="查看本地知识库与 MCP 服务状态">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+          <rect x="9" y="9" width="6" height="6"></rect>
+          <path d="M15 2v2"></path><path d="M15 20v2"></path>
+          <path d="M2 15h2"></path><path d="M2 9h2"></path>
+          <path d="M20 15h2"></path><path d="M20 9h2"></path>
+          <path d="M9 2v2"></path><path d="M9 20v2"></path>
+        </svg>
+        <span id="sidebarKbLabel">知识库 &amp; MCP 状态</span>
       </button>
-      <button class="icon-btn" onclick="toggleTheme()" title="切换浅色 / 深色外观">◐</button>
+      <button type="button" class="icon-btn" id="btnThemeToggle" title="切换深浅色主题" aria-label="切换主题">
+        <svg id="themeIconSun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2"></path><path d="M12 20v2"></path>
+          <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+          <path d="M2 12h2"></path><path d="M20 12h2"></path>
+          <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+        </svg>
+        <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
     </div>
   </aside>
 
-  <!-- Main Workspace -->
+  <!-- Main Workspace Shell -->
   <div class="workspace">
-    <!-- Top Guided Workflow Stepper -->
+    <!-- Top Command Bar (48px exact) -->
     <header class="topbar">
-      <div class="proj-breadcrumb" id="topProjTitle">加载中...</div>
+      <div class="topbar-left">
+        <button type="button" class="icon-btn ghost" id="btnToggleSidebar" title="收起或展开侧栏 (Ctrl+B)" aria-label="切换侧栏">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+        </button>
 
-      <nav class="stepper">
-        <button class="step-tab active" id="tabStep1" onclick="goStep(1)">
-          <span class="step-num">1</span> 创作立项
+        <input
+          type="text"
+          id="topProjectTitleInput"
+          class="project-title-input"
+          value="未命名创作项目"
+          placeholder="点击命名项目..."
+          aria-label="项目名称"
+        />
+
+        <span class="save-indicator" id="saveIndicator">已保存</span>
+        <span class="llm-pill" id="llmStatusPill">
+          <span class="status-dot"></span>
+          <span id="llmStatusText">引擎初始化</span>
+        </span>
+      </div>
+
+      <nav class="mode-switcher" aria-label="工作流阶段">
+        <button type="button" class="mode-tab active" id="tabStep1" data-step="1">
+          <span class="mode-index tabular">1</span>
+          <span>选题与立项</span>
         </button>
-        <span class="step-arrow">›</span>
-        <button class="step-tab" id="tabStep2" onclick="goStep(2)">
-          <span class="step-num">2</span> 文稿精修与质检
+        <button type="button" class="mode-tab" id="tabStep2" data-step="2">
+          <span class="mode-index tabular">2</span>
+          <span>口播精修台</span>
+          <span class="mode-warn-badge tabular hidden" id="mode2WarnBadge" title="未通过质检项数量">0</span>
         </button>
-        <span class="step-arrow">›</span>
-        <button class="step-tab" id="tabStep3" onclick="goStep(3)">
-          <span class="step-num">3</span> 拍摄分镜与交付
+        <button type="button" class="mode-tab" id="tabStep3" data-step="3">
+          <span class="mode-index tabular">3</span>
+          <span>分镜交付表</span>
         </button>
       </nav>
 
-      <div class="topbar-actions" id="topbarCta"></div>
+      <div class="topbar-right">
+        <button type="button" class="btn btn-subtle" id="btnOpenTeleprompter" title="打开全屏提词器试读">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 3 20 12 6 21 6 3"></polygon>
+          </svg>
+          <span>提词器试读</span>
+        </button>
+        <div class="topbar-cta-group" id="topbarCta"></div>
+      </div>
     </header>
 
-    <!-- Focused Stage Viewport -->
-    <div class="stage-viewport">
+    <!-- Main Stage Viewport -->
+    <main class="workspace-main">
+      <!-- MODE 1: Brief & Topic Radar -->
+      <section class="stage-pane active" id="paneStep1" aria-label="选题与立项">
+        <div class="stage-scroll">
+          <div class="brief-grid">
+            <!-- Left: Brief Builder -->
+            <div class="brief-main">
+              <div class="stage-heading-row">
+                <div>
+                  <h2>选题与立项</h2>
+                  <p>选定内容母体与核心论点，引擎将检索本地知识库并按视听铁律输出初稿。</p>
+                </div>
+                <button type="button" class="text-link-btn" id="btnSkipToEditor">
+                  <span>已有现成草稿？直接进入口播精修台</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                </button>
+              </div>
 
-      <!-- ================= STAGE 1: BRIEF & STRATEGY ================= -->
-      <section class="stage-pane active" id="paneStep1">
-        <div class="wizard-wrap">
-          <div class="page-heading">
-            <h2>第一步：确定视频形态与核心立项</h2>
-            <p>先选定底层叙事母体，系统将自动匹配对应的口播语速、去 AI 味铁律与拍摄布光标准。</p>
-          </div>
+              <div class="surface-card" id="briefCardArchetype">
+                <div class="card-head">
+                  <h3>内容母体框架</h3>
+                  <span class="card-hint">决定默认语速、叙事结构与分镜节奏</span>
+                </div>
+                <div class="archetype-grid" id="archetypeCards"></div>
+              </div>
 
-          <div class="surface-card">
-            <div class="section-title">
-              <span>选择视频创作母体</span>
-              <span class="section-hint">横向覆盖全行业中短视频核心叙事结构</span>
-            </div>
-            <div class="archetype-cards" id="archetypeCards"></div>
-          </div>
+              <div class="surface-card" id="briefCardForm">
+                <div class="card-head">
+                  <h3>立项要素</h3>
+                  <span class="card-hint">支持 <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 直接生成口播初稿</span>
+                </div>
 
-          <div class="surface-card">
-            <div class="section-title">
-              <span>填写核心创作简报（Brief）</span>
-              <span class="section-hint">只需填清主题与核心要点，其余交由引擎检索与编排</span>
-            </div>
+                <div class="form-field">
+                  <label class="field-label" for="productInput">
+                    <span>视频主题 / 产品名称</span>
+                    <span class="field-req">必填</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="productInput"
+                    class="input-control"
+                    placeholder="例如：极光 K75 Pro 磁轴键盘 / 9块9咖啡价格战底层账本"
+                  />
+                </div>
 
-            <div class="form-group">
-              <label class="form-label">视频主题 / 产品名称</label>
-              <input class="input-text" id="productInput" placeholder="例如：极光 K75 磁轴键盘 / 9块9咖啡价格战账本 / 本地 AI 知识库教程" oninput="updateBreadcrumb()" />
-            </div>
+                <div class="form-field">
+                  <label class="field-label" for="keyPointsInput">
+                    <span>核心卖点 / 论点提纲</span>
+                    <span class="field-sub">逗号或换行分隔，至少 2-3 个具体信息点</span>
+                  </label>
+                  <textarea
+                    id="keyPointsInput"
+                    class="textarea-control"
+                    rows="3"
+                    placeholder="例如：0.02mm RT急停触发, 全铝CNC机身1.8kg, 网页驱动免安装"
+                  ></textarea>
+                </div>
 
-            <div class="form-group">
-              <label class="form-label">
-                必须讲透的 2～4 个核心要点
-                <span class="form-sub">用逗号分隔，质检台会自动核对是否漏讲</span>
-              </label>
-              <textarea class="input-area" id="keyPointsInput" rows="2" placeholder="例如：0.02mm 急停触发，1.8kg 全铝机身，网页驱动免安装"></textarea>
-            </div>
+                <div class="form-split-row">
+                  <div class="form-field">
+                    <span class="field-label">执笔人设风格</span>
+                    <div class="segmented-group" id="personaPills"></div>
+                  </div>
+                  <div class="form-field">
+                    <span class="field-label">目标口播时长</span>
+                    <div class="segmented-group" id="durationPills">
+                      <button type="button" class="seg-pill" data-dur="1.0">60 秒</button>
+                      <button type="button" class="seg-pill selected" data-dur="1.5">90 秒</button>
+                      <button type="button" class="seg-pill" data-dur="2.5">2.5 分钟</button>
+                    </div>
+                  </div>
+                </div>
 
-            <div class="form-group">
-              <label class="form-label">口吻与人设风格</label>
-              <div class="pill-group" id="personaPills"></div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">目标成片时长</label>
-              <div class="pill-group" id="durationPills">
-                <button class="pill-opt selected" data-dur="1.0" onclick="selectDuration(1.0)">60 秒 · 短平快高完播</button>
-                <button class="pill-opt" data-dur="1.5" onclick="selectDuration(1.5)">90 秒 · 标准深度表达</button>
-                <button class="pill-opt" data-dur="2.5" onclick="selectDuration(2.5)">2.5 分钟 · 详实横评拆解</button>
+                <details class="advanced-details" id="advancedDetails">
+                  <summary>
+                    <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                    <span>高级立项参数（领域挂载 / 细分品类 / 价格锚点）</span>
+                  </summary>
+                  <div class="advanced-grid">
+                    <div class="form-field">
+                      <label class="field-label" for="domainSelect">垂类领域挂载</label>
+                      <select id="domainSelect" class="select-control"></select>
+                    </div>
+                    <div class="form-field">
+                      <label class="field-label" for="categoryInput">细分品类键</label>
+                      <input type="text" id="categoryInput" class="input-control" placeholder="keyboard / ai_software" />
+                    </div>
+                    <div class="form-field">
+                      <label class="field-label" for="priceInput">价格 / 价值锚点</label>
+                      <input type="text" id="priceInput" class="input-control" placeholder="例如：399元 / 开源免费" />
+                    </div>
+                  </div>
+                </details>
               </div>
             </div>
 
-            <details class="adv-box">
-              <summary>展开可选细节（垂直领域词库、价格锚点、细分标签）</summary>
-              <div class="grid-3">
-                <div>
-                  <label class="form-label">领域知识挂载</label>
-                  <select class="input-select" id="domainSelect" onchange="syncCategories()"></select>
+            <!-- Right: Topic Radar -->
+            <aside class="radar-panel" aria-label="选题雷达">
+              <div class="surface-card radar-card">
+                <div class="card-head">
+                  <div class="radar-title-wrap">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"></path>
+                      <path d="M4 6h.01"></path>
+                      <path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"></path>
+                      <path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"></path>
+                      <path d="M12 18h.01"></path>
+                      <path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"></path>
+                      <circle cx="12" cy="12" r="2"></circle>
+                      <path d="m13.41 10.59 5.66-5.66"></path>
+                    </svg>
+                    <h3>选题雷达</h3>
+                  </div>
+                  <span class="mono-pill tabular" id="radarCountPill">0 条</span>
                 </div>
-                <div>
-                  <label class="form-label">细分品类标签</label>
-                  <input class="input-text" id="categoryInput" value="keyboard" />
-                </div>
-                <div>
-                  <label class="form-label">价格 / 成本锚点</label>
-                  <input class="input-text" id="priceInput" placeholder="例如：399元 / 开源免费" />
-                </div>
-              </div>
-            </details>
-          </div>
+                <p class="radar-sub">点击任意选题，自动回填立项表单并匹配母体与垂类。</p>
 
-          <div class="wizard-footer">
-            <button class="btn" onclick="goStep(2)">已有现成草稿？跳过生成直接审稿 →</button>
-            <button class="btn btn-primary" style="padding:11px 22px;font-size:14px;" onclick="generateAndGoStep2()">
-              生成口播初稿并进入质检台 →
-            </button>
+                <div class="radar-filter-bar" id="radarFilterBar">
+                  <button type="button" class="filter-chip active" data-group="全部">全部</button>
+                  <button type="button" class="filter-chip" data-group="AI与软件">AI与软件</button>
+                  <button type="button" class="filter-chip" data-group="硬件数码">硬件数码</button>
+                  <button type="button" class="filter-chip" data-group="商业观点">商业观点</button>
+                  <button type="button" class="filter-chip" data-group="生活方式">生活方式</button>
+                </div>
+
+                <div class="radar-list" id="topicRadarList"></div>
+              </div>
+            </aside>
           </div>
         </div>
       </section>
 
-      <!-- ================= STAGE 2: SCRIPT & GUARDRAILS ================= -->
-      <section class="stage-pane" id="paneStep2">
-        <div class="editor-layout">
-
-          <!-- Left: Structured Editorial Script Paper -->
-          <div class="paper-card">
-            <div class="paper-meta-bar">
-              <div class="meta-line">
-                <span class="meta-tag">封面标题</span>
-                <input class="meta-input" id="coverInput" placeholder="输入 12～20 字抓眼球封面标题..." oninput="scheduleLiveAudit()" />
+      <!-- MODE 2: Descript-Style Editorial Paper + Docked Guardrail Inspector -->
+      <section class="stage-pane stage-pane-split" id="paneStep2" aria-label="口播精修台">
+        <!-- Left Scrollable Editorial Canvas -->
+        <div class="editor-canvas">
+          <div class="editorial-sheet" id="editorialSheet">
+            <!-- Generation Loading Skeleton -->
+            <div class="skeleton-overlay hidden" id="editorSkeleton" aria-live="polite">
+              <div class="skeleton-header">
+                <div class="spinner"></div>
+                <span>正在检索本地知识库并生成口播初稿...</span>
               </div>
-              <div class="meta-line">
-                <span class="meta-tag" style="background:var(--bg-hover);color:var(--text-secondary)">看点简介</span>
-                <input class="meta-input sub" id="summaryInput" placeholder="一句话概括本片核心价值..." oninput="scheduleLiveAudit()" />
+              <div class="skel-line w-60 h-24"></div>
+              <div class="skel-line w-85 h-16"></div>
+              <div class="skel-gap"></div>
+              <div class="skel-line w-100 h-16"></div>
+              <div class="skel-line w-92 h-16"></div>
+              <div class="skel-line w-88 h-16"></div>
+              <div class="skel-line w-96 h-16"></div>
+              <div class="skel-line w-70 h-16"></div>
+            </div>
+
+            <!-- Empty Prompt Banner -->
+            <div class="empty-draft-banner hidden" id="emptyDraftBanner">
+              <div class="empty-draft-text">
+                <strong>当前口播稿为空</strong>
+                <span>可直接粘贴或键入你的口播初稿进行 12 项视听质检，或返回立项页生成初稿。</span>
+              </div>
+              <div class="empty-draft-actions">
+                <button type="button" class="btn btn-subtle btn-sm" id="btnEmptyGoBrief">前往立项</button>
+                <button type="button" class="btn btn-subtle btn-sm" id="btnEmptyLoadSample">载入范本</button>
               </div>
             </div>
 
-            <!-- Inline Detected Violation Chips -->
-            <div class="flagged-banner" id="flaggedBanner"></div>
-
-            <div class="paper-body-wrap">
-              <textarea class="paper-textarea" id="voBodyInput" placeholder="在此编写或粘贴口播正文（每句一行，只写人嘴念出来的台词，参数与价格放到下方屏幕花字区）..." oninput="scheduleLiveAudit()"></textarea>
-            </div>
-
-            <div class="paper-huazi-bar">
-              <div class="huazi-header">
-                <span>屏幕花字 / 视觉贴字区（与口播严格分离，精确数字与价格放这里）</span>
-                <span>用 | 分隔多条花字</span>
+            <!-- Structured Metadata: Cover & Summary -->
+            <div class="sheet-meta-block">
+              <div class="sheet-field">
+                <div class="sheet-field-head">
+                  <label for="coverInput">封面标题</label>
+                  <span class="char-counter tabular" id="coverCharCounter">0 / 22 字</span>
+                </div>
+                <input
+                  type="text"
+                  id="coverInput"
+                  class="sheet-title-input"
+                  placeholder="输入高点击率封面主标题（建议 22 字以内）..."
+                />
               </div>
-              <input class="input-text" id="huaziInput" placeholder="例如：RT 0.02mm 急停精度 | 1.8kg 全铝机身 | 399 元档桌面定位" oninput="scheduleLiveAudit()" />
+
+              <div class="sheet-field">
+                <div class="sheet-field-head">
+                  <label for="summaryInput">看点简介</label>
+                </div>
+                <input
+                  type="text"
+                  id="summaryInput"
+                  class="sheet-summary-input"
+                  placeholder="一句话点明核心冲突、实测对象或信息增量..."
+                />
+              </div>
             </div>
 
-            <div class="paper-stats-footer">
-              <span id="liveWordStats">口播正文 0 字 · 预计朗读 0 秒</span>
-              <div style="display:flex;gap:8px;">
-                <button class="btn" style="padding:5px 11px;font-size:12px;" onclick="openRagModal()">
-                  📚 查看引用的知识库方法论 (<span id="ragCountSpan">0</span>)
+            <!-- Interactive Click-to-Locate Violation Bar -->
+            <div class="violation-bar hidden" id="violationBar" role="region" aria-label="待清理违规与AI味表达"></div>
+
+            <!-- Voiceover Body Editor -->
+            <div class="sheet-body-block" id="voEditorWrapper">
+              <div class="sheet-field-head">
+                <label for="voBodyInput">口播正文</label>
+                <span class="sheet-hint">按换行区分镜头语义停顿，支持 <kbd>Ctrl</kbd>+<kbd>S</kbd> 立即保存并复检</span>
+              </div>
+              <textarea
+                id="voBodyInput"
+                class="vo-textarea"
+                rows="11"
+                placeholder="在这里编写或粘贴口播正文，系统将实时分析口语呼吸感、AI 腔禁用词与卖点覆盖..."
+              ></textarea>
+            </div>
+
+            <!-- Live Sentence Pacing Strip -->
+            <div class="pacing-strip" id="pacingStrip">
+              <div class="pacing-head">
+                <button type="button" class="pacing-toggle" id="btnTogglePacing" aria-expanded="true">
+                  <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                  <span>逐句呼吸节奏分析</span>
                 </button>
+                <span class="pacing-summary tabular" id="pacingSummary">0 句</span>
               </div>
+              <div class="pacing-pills" id="pacingPills"></div>
+            </div>
+
+            <!-- Tokenized On-Screen Callout (Huazi) Chip Input -->
+            <div class="huazi-block">
+              <div class="sheet-field-head">
+                <label for="huaziChipInput">屏幕花字提示</label>
+                <span class="sheet-hint">输入后按 <kbd>Enter</kbd> 生成花字标签，价格与硬参数建议放此处</span>
+              </div>
+              <div class="chip-editor" id="huaziChipBox">
+                <div class="chip-list" id="huaziChipList"></div>
+                <input
+                  type="text"
+                  id="huaziChipInput"
+                  class="chip-input"
+                  placeholder="添加屏幕花字要点..."
+                />
+              </div>
+            </div>
+
+            <!-- Editorial Paper Footer -->
+            <div class="sheet-footer">
+              <div class="sheet-telemetry tabular" id="liveWordStats">
+                口播 0 字 · 共 0 句 · 预计 0 秒
+              </div>
+              <button type="button" class="btn btn-subtle btn-sm" id="btnOpenRagDrawer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                <span>引用的知识库方法论 (<span class="tabular" id="ragCountSpan">0</span>)</span>
+              </button>
             </div>
           </div>
+        </div>
 
-          <!-- Right: Grammarly-style Quality Inspector -->
-          <aside class="inspector-card">
-            <div class="score-header">
-              <div class="score-ring" id="scoreRing"><span id="overallScore">--</span></div>
+        <!-- Right Fixed 340px Docked Guardrail Inspector -->
+        <aside class="inspector-dock" aria-label="视听规范质检面板">
+          <div class="inspector-scroll">
+            <div class="inspector-score-card">
+              <div class="score-ring-wrap">
+                <svg class="score-svg" width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+                  <circle class="score-track" cx="34" cy="34" r="28" stroke-width="5"></circle>
+                  <circle class="score-arc" id="scoreRingArc" cx="34" cy="34" r="28" stroke-width="5" stroke-dasharray="175.93" stroke-dashoffset="175.93"></circle>
+                </svg>
+                <span class="score-number tabular" id="overallScore">--</span>
+              </div>
               <div class="score-verdict">
-                <h3 id="verdictTitle">等待质检</h3>
-                <p id="verdictSub">共 12 项视听口播工程校验</p>
+                <strong id="verdictTitle">等待质检</strong>
+                <span class="tabular" id="verdictSub">尚未输入口播文稿</span>
               </div>
             </div>
-
-            <button class="btn btn-soft" style="width:100%;justify-content:center;padding:10px;" onclick="runAudit(true)">
-              ✨ 一键去 AI 味 & 自动修复问题
-            </button>
 
             <div class="radar-bars" id="radarBars"></div>
 
-            <!-- Failed / Warning items surfaced prominently; passed items collapsed cleanly -->
-            <div class="issues-box" id="failedIssuesBox"></div>
-
-            <details class="passed-drawer" id="passedDrawer">
-              <summary id="passedSummary">查看已通过的检查项 (0)</summary>
-              <div id="passedList" style="margin-top:8px;"></div>
-            </details>
-
-            <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" onclick="goStep(3)">
-              确认定稿，预览拍摄分镜与导出 →
+            <button type="button" class="btn btn-accent-soft btn-full" id="btnAutoFix">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
+                <path d="M5 3v4"></path><path d="M19 17v4"></path><path d="M3 5h4"></path><path d="M17 19h4"></path>
+              </svg>
+              <span>一键去 AI 味 &amp; 自动修复</span>
             </button>
-          </aside>
 
-        </div>
+            <!-- Inline Auto-Fix Delta Banner with Undo -->
+            <div class="autofix-banner hidden" id="autoFixBanner"></div>
+
+            <div class="inspector-section">
+              <div class="inspector-section-title">待修复项</div>
+              <div class="failed-checks-list" id="failedIssuesBox"></div>
+            </div>
+
+            <details class="passed-details" id="passedDetails">
+              <summary>
+                <svg class="chevron-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                <span id="passedSummary">查看已通过的规范检查 (0 项)</span>
+              </summary>
+              <div class="passed-checks-list" id="passedList"></div>
+            </details>
+          </div>
+        </aside>
       </section>
 
-      <!-- ================= STAGE 3: STORYBOARD & EXPORT ================= -->
-      <section class="stage-pane" id="paneStep3">
-        <div class="sb-container">
-          <div class="sb-top-grid">
-            <div class="surface-card" style="display:flex;flex-direction:column;justify-content:space-between;">
-              <div>
-                <h2 style="font-size:19px;margin-bottom:4px;" id="sbTitleHeading">拍摄分镜与工业交付单</h2>
-                <p style="font-size:13px;color:var(--text-secondary);" id="sbSubHeading">已按当前创作母体自动匹配景别节奏、克制音效与三点布光方案</p>
-                <div class="stat-strip">
-                  <div class="stat-block"><span>总镜头数</span><strong id="sbStatShots">0 镜</strong></div>
-                  <div class="stat-block"><span>预计成片时长</span><strong id="sbStatDur">0 秒</strong></div>
-                  <div class="stat-block"><span>质控定稿分</span><strong id="sbStatScore" style="color:var(--accent)">--</strong></div>
+      <!-- MODE 3: Inline-Editable 10-Field-Backed Production Grid -->
+      <section class="stage-pane" id="paneStep3" aria-label="分镜交付表">
+        <div class="stage-scroll">
+          <div class="storyboard-wrap">
+            <!-- Top Compact Summary + SVG Lighting Schematic -->
+            <div class="sb-header-grid">
+              <div class="surface-card sb-summary-card">
+                <div class="sb-title-row">
+                  <div>
+                    <h2 id="sbTitleHeading">拍摄执行分镜表</h2>
+                    <p id="sbSubHeading">创作母体与执笔人设</p>
+                  </div>
+                </div>
+                <div class="sb-kpi-strip">
+                  <div class="kpi-item">
+                    <span class="kpi-label">总镜头数</span>
+                    <strong class="kpi-val tabular" id="sbStatShots">0 镜</strong>
+                  </div>
+                  <div class="kpi-item">
+                    <span class="kpi-label">预计总时长</span>
+                    <strong class="kpi-val tabular" id="sbStatDur">0 秒</strong>
+                  </div>
+                  <div class="kpi-item">
+                    <span class="kpi-label">口播质检分</span>
+                    <strong class="kpi-val tabular" id="sbStatScore">-- 分</strong>
+                  </div>
                 </div>
               </div>
-              <div style="display:flex;gap:10px;margin-top:18px;">
-                <button class="btn btn-primary" onclick="exportFile('xlsx')">⬇ 下载 10 列商单分镜表 (.xlsx)</button>
-                <button class="btn" onclick="exportFile('docx')">⬇ 下载提词器排版文稿 (.docx)</button>
+
+              <div class="surface-card sb-lighting-card">
+                <div class="lighting-schematic-wrap">
+                  <!-- Crisp Top-Down 3-Point Studio Lighting Schematic SVG -->
+                  <svg class="lighting-svg" viewBox="0 0 260 128" role="img" aria-label="三点布光俯视示意图">
+                    <rect x="4" y="4" width="252" height="120" rx="8" class="ls-room"></rect>
+                    <!-- Sightlines & Light Beams -->
+                    <line x1="130" y1="104" x2="130" y2="56" class="ls-axis" stroke-dasharray="3 3"></line>
+                    <polygon points="196,92 136,52 148,44" class="ls-beam-key"></polygon>
+                    <polygon points="62,90 118,52 126,60" class="ls-beam-fill"></polygon>
+                    <polygon points="174,18 134,42 126,38" class="ls-beam-rim"></polygon>
+                    <!-- Subject -->
+                    <circle cx="130" cy="48" r="12" class="ls-subject"></circle>
+                    <text x="130" y="51" text-anchor="middle" class="ls-label-strong">主体</text>
+                    <!-- Camera A -->
+                    <rect x="116" y="98" width="28" height="16" rx="3" class="ls-cam"></rect>
+                    <text x="130" y="109" text-anchor="middle" class="ls-label-cam">机位A</text>
+                    <!-- Key Light 45 deg -->
+                    <circle cx="202" cy="92" r="7" class="ls-key"></circle>
+                    <text x="202" y="112" text-anchor="middle" class="ls-label">主灯 45°</text>
+                    <!-- Fill Light -->
+                    <circle cx="58" cy="92" r="6" class="ls-fill"></circle>
+                    <text x="58" y="112" text-anchor="middle" class="ls-label">柔光辅灯</text>
+                    <!-- Rim Light -->
+                    <circle cx="182" cy="18" r="5.5" class="ls-rim"></circle>
+                    <text x="218" y="21" text-anchor="middle" class="ls-label">轮廓逆光</text>
+                  </svg>
+                  <div class="lighting-caption">
+                    <span class="lighting-tag">三点布光标准</span>
+                    <p id="sbLightingDesc">主灯:右前45°柔光箱 | 辅灯:左侧补光(主辅比3:1) | 色温:5600K</p>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Clean Top-Down Studio Lighting Schematic -->
-            <div class="lighting-card">
-              <svg width="124" height="112" viewBox="0 0 124 112" fill="none" style="flex-shrink:0">
-                <rect x="2" y="2" width="120" height="108" rx="12" fill="#131917" stroke="#2d3c36"/>
-                <circle cx="62" cy="54" r="24" stroke="#26352f" stroke-dasharray="3 3"/>
-                <!-- Rim / Back Light -->
-                <rect x="49" y="10" width="26" height="7" rx="3" fill="#38bdf8"/>
-                <text x="62" y="26" text-anchor="middle" font-size="8" fill="#7dd3fc">轮廓逆光</text>
-                <!-- Key Light 45 deg -->
-                <polygon points="104,24 85,38 94,45" fill="#facc15"/>
-                <text x="98" y="20" text-anchor="middle" font-size="8.5" fill="#fde047" font-weight="bold">主灯 45°</text>
-                <!-- Fill Light -->
-                <circle cx="22" cy="46" r="6" fill="#6ee7b7" fill-opacity="0.75"/>
-                <text x="22" y="62" text-anchor="middle" font-size="8" fill="#a7f3d0">柔光辅灯</text>
-                <!-- Subject -->
-                <circle cx="62" cy="54" r="10" fill="#36b37e"/>
-                <text x="62" y="57" text-anchor="middle" font-size="8.5" fill="#06150f" font-weight="bold">主体</text>
-                <!-- Camera -->
-                <rect x="52" y="88" width="20" height="11" rx="3" fill="#e2e8f0"/>
-                <polygon points="58,88 66,88 64,83 60,83" fill="#94a3b8"/>
-                <text x="62" y="96.5" text-anchor="middle" font-size="7" fill="#0f172a" font-weight="bold">机位A</text>
+            <!-- Storyboard Toolbar -->
+            <div class="sb-toolbar">
+              <div class="sb-toolbar-left">
+                <button type="button" class="btn btn-subtle btn-sm" id="btnAddShot">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>新增镜头</span>
+                </button>
+                <button type="button" class="btn btn-subtle btn-sm" id="btnResyncStoryboard">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                    <path d="M21 3v5h-5"></path>
+                    <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                    <path d="M8 16H3v5"></path>
+                  </svg>
+                  <span>从当前口播稿重新同步分镜</span>
+                </button>
+              </div>
+              <div class="sb-sync-note">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+                <span>所有修改实时保存，导出时 1:1 写入 10 列 .xlsx 分镜表</span>
+              </div>
+            </div>
+
+            <!-- Empty State for Storyboard -->
+            <div class="surface-card sb-empty-state hidden" id="sbEmptyState">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="M7 4v16"></path><path d="M17 4v16"></path>
+                <path d="M2 8h5"></path><path d="M2 16h5"></path>
+                <path d="M17 8h5"></path><path d="M17 16h5"></path>
               </svg>
-              <div>
-                <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px;">推荐机位与三点布光方案</div>
-                <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.55;" id="sbLightingDesc">--</div>
+              <strong>尚未排布分镜镜头</strong>
+              <p>可从当前口播稿一键同步生成标准镜头，或手动新增空白分镜行。</p>
+              <div class="sb-empty-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btnEmptySyncSb">从口播稿同步分镜</button>
+                <button type="button" class="btn btn-subtle btn-sm" id="btnEmptyAddShot">手动新增首镜</button>
               </div>
             </div>
-          </div>
 
-          <div class="sb-table-card">
-            <table class="sb-table">
-              <thead>
-                <tr>
-                  <th style="width:52px">镜号</th>
-                  <th style="width:96px">时间轴</th>
-                  <th style="width:125px">景别 · 运镜</th>
-                  <th style="width:28%">画面拍摄指导</th>
-                  <th>对应口播台词 & 屏幕花字</th>
-                  <th style="width:170px">音效 / 灯光备注</th>
-                </tr>
-              </thead>
-              <tbody id="sbTableBody"></tbody>
-            </table>
+            <!-- Inline Editable Production Table -->
+            <div class="surface-card sb-table-card" id="sbTableCard">
+              <div class="sb-table-scroll">
+                <table class="sb-table">
+                  <thead>
+                    <tr>
+                      <th class="col-num">镜号 / 时长</th>
+                      <th class="col-shot">景别 · 运镜</th>
+                      <th class="col-visual">画面拍摄指导 &amp; AI视觉钩子</th>
+                      <th class="col-vo">口播台词 &amp; 屏幕花字</th>
+                      <th class="col-tech">声画 / 灯光 / 备注</th>
+                      <th class="col-ops">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sbTableBody"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </section>
+    </main>
+  </div>
 
+  <!-- Full-Screen Teleprompter Overlay -->
+  <div class="teleprompter-overlay hidden" id="teleprompterOverlay" role="dialog" aria-modal="true" aria-label="提词器试读">
+    <div class="tp-topbar">
+      <div class="tp-group">
+        <button type="button" class="tp-btn tp-btn-primary" id="btnTpPlayPause">
+          <svg id="tpIconPlay" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+          <svg id="tpIconPause" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+          <span id="tpPlayLabel">开始滚动</span>
+          <kbd>Space</kbd>
+        </button>
+        <button type="button" class="tp-btn" id="btnTpReset" title="回到开头 (R)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+          <span>重置</span>
+          <kbd>R</kbd>
+        </button>
+      </div>
+
+      <div class="tp-group tp-controls">
+        <label class="tp-slider-wrap">
+          <span>语速</span>
+          <input type="range" id="tpRateSlider" min="220" max="360" step="10" value="285" />
+          <span class="tabular tp-rate-val" id="tpRateValue">285 字/分</span>
+        </label>
+
+        <div class="tp-seg" id="tpFontGroup" role="group" aria-label="字号选择">
+          <button type="button" class="tp-seg-btn" data-size="sm">S</button>
+          <button type="button" class="tp-seg-btn active" data-size="md">M</button>
+          <button type="button" class="tp-seg-btn" data-size="lg">L</button>
+        </div>
+
+        <button type="button" class="tp-btn" id="btnTpMirror" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"></path>
+            <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"></path>
+            <path d="M12 20v2"></path><path d="M12 14v2"></path><path d="M12 8v2"></path><path d="M12 2v2"></path>
+          </svg>
+          <span>镜像</span>
+        </button>
+      </div>
+
+      <div class="tp-group">
+        <span class="tp-progress tabular" id="tpProgressInfo">00:00</span>
+        <button type="button" class="tp-btn" id="btnTpClose">
+          <span>关闭</span>
+          <kbd>Esc</kbd>
+        </button>
+      </div>
+    </div>
+
+    <div class="tp-stage" id="tpStage">
+      <div class="tp-eyeline" aria-hidden="true">
+        <span class="tp-eyeline-marker left"></span>
+        <span class="tp-eyeline-line"></span>
+        <span class="tp-eyeline-marker right"></span>
+      </div>
+      <div class="tp-scroller" id="tpScroller">
+        <div class="tp-content size-md" id="tpContent"></div>
+      </div>
     </div>
   </div>
 
-  <!-- Modal: RAG Knowledge Drawer & Engine / MCP Info -->
-  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
-    <div class="modal-panel" id="modalContent"></div>
+  <!-- Shared Modal / Drawer Backdrop (KB & MCP Status, RAG Methodology) -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog" id="modalDialog">
+      <div class="modal-head">
+        <h3 id="modalTitle">系统状态</h3>
+        <button type="button" class="icon-btn ghost" id="btnCloseModal" aria-label="关闭弹窗">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
   </div>
 
-  <div class="toast-floating" id="toastEl"></div>
+  <!-- Shot Type Presets Datalist -->
+  <datalist id="shotTypePresets">
+    <option value="特写·推"></option>
+    <option value="特写·定"></option>
+    <option value="中近景·定"></option>
+    <option value="中近景·推"></option>
+    <option value="中景·移"></option>
+    <option value="全景·摇"></option>
+    <option value="全景·拉"></option>
+    <option value="图文形式动画·定"></option>
+    <option value="大特写·缓慢推进"></option>
+    <option value="俯拍·定"></option>
+  </datalist>
 
-  <script>
-    let META = null;
-    let CURRENT_STEP = 1;
-    let ACTIVE_ARCH = "review_commercial";
-    let SELECTED_PERSONA = "硬核实测派";
-    let SELECTED_DURATION = 1.0;
-    let LAST_RAG_CHUNKS = [];
-    let LAST_STORYBOARD = null;
-    let LAST_SCORE = "--";
-    let auditDebounce = null;
+  <!-- Crisp Toast Stack -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-    async function initApp() {
-      const res = await fetch("/api/meta");
-      META = await res.json();
-
-      document.getElementById("sidebarEngineText").textContent =
-        `知识库 ${META.kb_chunks} 切片已就绪`;
-
-      renderPresetSidebar();
-      renderArchetypeCards();
-      renderDomains();
-      loadPreset("review_commercial", false);
-      renderTopbarCta();
-    }
-
-    /* ── Theme & Modal ── */
-    function toggleTheme() {
-      const html = document.documentElement;
-      html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toastEl");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 2600);
-    }
-
-    function openEngineModal() {
-      const mcpJson = JSON.stringify({
-        mcpServers: { saiborui: { command: "python", args: ["-m", "rag_system", "mcp"] } }
-      }, null, 2);
-      document.getElementById("modalContent").innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h3 style="font-size:16px;">底层引擎状态 & Agent MCP 接入</h3>
-          <button class="btn" style="padding:4px 10px;" onclick="closeModal()">关闭</button>
-        </div>
-        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
-          工作台底层由 Rust 内核 <strong>LanceDB 混合检索引擎</strong> 与 12 项确定性口播审计器驱动，所有底层状态已自动就绪：
-        </p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px;margin-bottom:16px;">
-          <div class="surface-card" style="padding:12px;"><strong>混合索引知识量</strong><br/>${META.kb_chunks} 条视听方法论切片</div>
-          <div class="surface-card" style="padding:12px;"><strong>向量检索驱动</strong><br/>${META.embedding_provider} (${META.embedding_dim} 维 + BM25 RRF)</div>
-          <div class="surface-card" style="padding:12px;"><strong>生成大模型状态</strong><br/>${META.llm_configured ? META.llm_model + ' 已连接' : '离线演示模式（可在 .env 配置 API Key）'}</div>
-          <div class="surface-card" style="padding:12px;"><strong>引擎版本</strong><br/>Saiborui v${META.version}</div>
-        </div>
-        <div style="font-size:13px;font-weight:600;">一键挂载至 Claude Code / Codex / Cursor (MCP 配置)：</div>
-        <pre class="code-pre">${escapeHtml(mcpJson)}</pre>
-      `;
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
-
-    function openRagModal() {
-      const itemsHtml = LAST_RAG_CHUNKS.length
-        ? LAST_RAG_CHUNKS.map(c => `
-            <div style="padding:12px;border:1px solid var(--border);border-radius:9px;margin-bottom:8px;background:var(--bg-subtle);">
-              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--accent);font-weight:600;margin-bottom:4px;">
-                <span>📄 ${escapeHtml(c.source_file)}</span>
-                <span>RRF 混合相关度 ${c.score}</span>
-              </div>
-              <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.6;">${escapeHtml(c.snippet)}...</div>
-            </div>
-          `).join("")
-        : `<p style="font-size:13px;color:var(--text-muted);">当前尚未触发检索，填写主题后系统将自动召回相关拍摄与写作切片。</p>`;
-
-      document.getElementById("modalContent").innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h3 style="font-size:16px;">📚 本片引用的知识库方法论切片 (${LAST_RAG_CHUNKS.length})</h3>
-          <button class="btn" style="padding:4px 10px;" onclick="closeModal()">关闭</button>
-        </div>
-        ${itemsHtml}
-      `;
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
-
-    function closeModal() {
-      document.getElementById("modalBackdrop").classList.remove("open");
-    }
-
-    /* ── Step Navigation ── */
-    function goStep(step) {
-      CURRENT_STEP = step;
-      [1, 2, 3].forEach(n => {
-        document.getElementById(`tabStep${n}`).classList.toggle("active", n === step);
-        document.getElementById(`paneStep${n}`).classList.toggle("active", n === step);
-      });
-      renderTopbarCta();
-      if (step === 2 || step === 3) {
-        runAudit(false);
-      }
-    }
-
-    function renderTopbarCta() {
-      const box = document.getElementById("topbarCta");
-      if (CURRENT_STEP === 1) {
-        box.innerHTML = `<button class="btn btn-primary" onclick="generateAndGoStep2()">生成初稿并质检 →</button>`;
-      } else if (CURRENT_STEP === 2) {
-        box.innerHTML = `
-          <button class="btn" onclick="goStep(1)">← 修改立项</button>
-          <button class="btn btn-primary" onclick="goStep(3)">预览分镜与导出 →</button>
-        `;
-      } else {
-        box.innerHTML = `
-          <button class="btn" onclick="goStep(2)">← 返回改稿</button>
-          <button class="btn btn-primary" onclick="exportFile('xlsx')">⬇ 导出分镜 (.xlsx)</button>
-        `;
-      }
-    }
-
-    /* ── Sidebar & Stage 1 Controls ── */
-    function renderPresetSidebar() {
-      const list = document.getElementById("presetNavList");
-      const order = ["review_commercial", "deep_explainer", "tutorial_guide", "story_opinion"];
-      list.innerHTML = order.map(id => {
-        const p = META.demo_presets[id];
-        if (!p) return "";
-        return `
-          <button class="nav-item ${id === ACTIVE_ARCH ? 'active' : ''}" id="nav_${id}" onclick="loadPreset('${id}', true)">
-            <span>${escapeHtml(p.product_name)}</span>
-            <small>${escapeHtml(p.title.split('（')[1]?.replace('）','') || p.persona)}</small>
-          </button>
-        `;
-      }).join("");
-    }
-
-    function renderArchetypeCards() {
-      const box = document.getElementById("archetypeCards");
-      box.innerHTML = META.packs.archetypes.map(a => `
-        <button class="arch-card ${a.id === ACTIVE_ARCH ? 'selected' : ''}" onclick="chooseArchetype('${a.id}')">
-          <div class="arch-card-head">
-            <strong>${escapeHtml(a.title)}</strong>
-            <span class="arch-rate">${a.speaking_rate_cpm} 字/分</span>
-          </div>
-          <p>${escapeHtml(a.subtitle)}</p>
-        </button>
-      `).join("");
-      renderPersonaPills();
-    }
-
-    function chooseArchetype(id) {
-      ACTIVE_ARCH = id;
-      const arch = META.packs.archetypes.find(a => a.id === id);
-      if (arch) SELECTED_PERSONA = arch.default_persona;
-      renderArchetypeCards();
-      highlightSidebar(id);
-    }
-
-    function renderPersonaPills() {
-      const arch = META.packs.archetypes.find(a => a.id === ACTIVE_ARCH);
-      if (!arch) return;
-      if (!arch.personas.some(p => p.name === SELECTED_PERSONA)) {
-        SELECTED_PERSONA = arch.default_persona;
-      }
-      document.getElementById("personaPills").innerHTML = arch.personas.map(p => `
-        <button class="pill-opt ${p.name === SELECTED_PERSONA ? 'selected' : ''}"
-                title="${escapeHtml(p.description)}"
-                onclick="selectPersona('${p.name}')">
-          ${escapeHtml(p.name)}
-        </button>
-      `).join("");
-    }
-
-    function selectPersona(name) {
-      SELECTED_PERSONA = name;
-      renderPersonaPills();
-    }
-
-    function selectDuration(val) {
-      SELECTED_DURATION = val;
-      document.querySelectorAll("#durationPills .pill-opt").forEach(btn => {
-        btn.classList.toggle("selected", parseFloat(btn.dataset.dur) === val);
-      });
-    }
-
-    function renderDomains() {
-      document.getElementById("domainSelect").innerHTML = META.packs.domains.map(d =>
-        `<option value="${d.id}">${escapeHtml(d.title)}</option>`
-      ).join("");
-    }
-
-    function syncCategories() {
-      const domId = document.getElementById("domainSelect").value;
-      const dom = META.packs.domains.find(d => d.id === domId);
-      if (dom && dom.categories.length) {
-        document.getElementById("categoryInput").value = dom.categories[0];
-      }
-    }
-
-    function highlightSidebar(activeId) {
-      document.querySelectorAll("#presetNavList .nav-item").forEach(el => {
-        el.classList.toggle("active", el.id === `nav_${activeId}`);
-      });
-    }
-
-    function updateBreadcrumb() {
-      const name = document.getElementById("productInput").value.trim() || "未命名创作项目";
-      document.getElementById("topProjTitle").textContent = name;
-    }
-
-    /* ── Structured Script Parsing & Assembly ── */
-    function setStructuredScript(rawText) {
-      const lines = String(rawText || "").split(/\r?\n/);
-      let cover = "";
-      let summary = "";
-      let huaziParts = [];
-      let bodyLines = [];
-      let inHuazi = false;
-
-      for (const raw of lines) {
-        const s = raw.trim();
-        if (!s) continue;
-        if (s.startsWith("封面：") || s.startsWith("封面:")) {
-          cover = s.replace(/^封面[：:]/, "").trim();
-          continue;
-        }
-        if (s.startsWith("简介：") || s.startsWith("简介:")) {
-          summary = s.replace(/^简介[：:]/, "").trim();
-          continue;
-        }
-        if (s.startsWith("花字：") || s.startsWith("花字:")) {
-          inHuazi = true;
-          const rest = s.replace(/^花字[：:]/, "").trim();
-          if (rest) huaziParts.push(rest);
-          continue;
-        }
-        if (inHuazi) {
-          huaziParts.push(s);
-        } else {
-          bodyLines.push(s);
-        }
-      }
-
-      document.getElementById("coverInput").value = cover;
-      document.getElementById("summaryInput").value = summary;
-      document.getElementById("voBodyInput").value = bodyLines.join("\n");
-      document.getElementById("huaziInput").value = huaziParts.join(" | ");
-      updateLiveWordStats();
-    }
-
-    function assembleStructuredScript() {
-      const cover = document.getElementById("coverInput").value.trim();
-      const summary = document.getElementById("summaryInput").value.trim();
-      const body = document.getElementById("voBodyInput").value.trim();
-      const huazi = document.getElementById("huaziInput").value.trim();
-
-      const parts = [];
-      if (cover) parts.push(`封面：${cover}`);
-      if (summary) parts.push(`简介：${summary}`);
-      if (body) parts.push(body);
-      if (huazi) parts.push(`\n花字：${huazi}`);
-      return parts.join("\n");
-    }
-
-    function updateLiveWordStats() {
-      const body = document.getElementById("voBodyInput").value.replace(/\s+/g, "");
-      const chars = body.length;
-      const arch = META?.packs?.archetypes?.find(a => a.id === ACTIVE_ARCH);
-      const cpm = arch ? arch.speaking_rate_cpm : 285;
-      const sec = Math.round((chars / cpm) * 60);
-      const lines = document.getElementById("voBodyInput").value.split(/\n+/).filter(x => x.trim()).length;
-      document.getElementById("liveWordStats").textContent =
-        `口播正文 ${chars} 字 · 共 ${lines} 句 · 按 ${cpm} 字/分预计朗读 ${sec} 秒`;
-    }
-
-    /* ── Project Actions ── */
-    async function loadPreset(archId, jumpToEditor) {
-      const p = META.demo_presets[archId];
-      if (!p) return;
-      ACTIVE_ARCH = archId;
-      SELECTED_PERSONA = p.persona;
-      SELECTED_DURATION = p.duration_minutes || 1.0;
-
-      renderArchetypeCards();
-      highlightSidebar(archId);
-      selectDuration(SELECTED_DURATION);
-
-      document.getElementById("domainSelect").value = p.domain;
-      document.getElementById("productInput").value = p.product_name;
-      document.getElementById("categoryInput").value = p.category;
-      document.getElementById("priceInput").value = p.price;
-      document.getElementById("keyPointsInput").value = p.key_points;
-      updateBreadcrumb();
-      setStructuredScript(p.demo_script);
-
-      await Promise.all([fetchRagChunks(), runAudit(false)]);
-      if (jumpToEditor) {
-        goStep(2);
-        showToast(`已切换至「${p.product_name}」定稿工作台`);
-      }
-    }
-
-    function startBlankProject() {
-      highlightSidebar("");
-      document.getElementById("productInput").value = "";
-      document.getElementById("keyPointsInput").value = "";
-      document.getElementById("priceInput").value = "";
-      setStructuredScript("");
-      updateBreadcrumb();
-      goStep(1);
-      document.getElementById("productInput").focus();
-      showToast("已新建空白项目，请选择创作母体并填写主题");
-    }
-
-    async function injectBadAiDraft() {
-      ACTIVE_ARCH = "review_commercial";
-      SELECTED_PERSONA = "硬核实测派";
-      selectDuration(1.0);
-      renderArchetypeCards();
-      highlightSidebar("");
-
-      document.getElementById("productInput").value = "极光 K75 磁轴键盘（AI 烂稿对比测试）";
-      document.getElementById("keyPointsInput").value = "0.02mm急停触发, 全铝机身, 网页驱动免安装";
-      updateBreadcrumb();
-
-      const badScript = [
-        "封面：全网第一磁轴键盘震撼上市",
-        "简介：全方位赋能你的极致电竞体验",
-        "家人们谁懂啊，有一说一今天给大家带来一款全新升级、震撼上市的全网第一磁轴键盘，售价只要399元！",
-        "首先，它采用了先进的霍尔传感器技术，配备了全铝机身，为用户带来前所未有的体验与极致体验。",
-        "此外，在日常使用的同时，这一设计标志着国产外设的至关重要突破，真就绝了，闭眼入包不后悔！",
-        "总而言之，综上所述，这款键盘非常出色，完美无缺，不容错过！",
-        "花字：全铝磁轴键盘"
-      ].join("\n");
-
-      setStructuredScript(badScript);
-      goStep(2);
-      await runAudit(false);
-      showToast("已注入典型 AI 八股软广烂稿！请看右侧扣分项，点击「一键去 AI 味」体验自动修复");
-    }
-
-    async function fetchRagChunks() {
-      const q = `${document.getElementById("productInput").value} ${document.getElementById("keyPointsInput").value}`.trim();
-      if (!q) return;
-      const res = await fetch("/api/search", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          query: q,
-          category: document.getElementById("categoryInput").value,
-          top_k: 5
-        })
-      });
-      const data = await res.json();
-      LAST_RAG_CHUNKS = data.chunks || [];
-      document.getElementById("ragCountSpan").textContent = LAST_RAG_CHUNKS.length;
-    }
-
-    async function generateAndGoStep2() {
-      const prod = document.getElementById("productInput").value.trim();
-      if (!prod) {
-        showToast("请先填写视频主题或产品名称");
-        document.getElementById("productInput").focus();
-        return;
-      }
-      showToast("正在检索知识库并按母体铁律生成口播初稿...");
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          product_name: prod,
-          key_points: document.getElementById("keyPointsInput").value,
-          archetype_id: ACTIVE_ARCH,
-          domain_id: document.getElementById("domainSelect").value,
-          category: document.getElementById("categoryInput").value,
-          persona: SELECTED_PERSONA,
-          price: document.getElementById("priceInput").value,
-          duration_minutes: SELECTED_DURATION,
-          demo_mode: false,
-          auto_fix: true
-        })
-      });
-      const data = await res.json();
-      LAST_RAG_CHUNKS = data.retrieved_chunks || [];
-      document.getElementById("ragCountSpan").textContent = LAST_RAG_CHUNKS.length;
-      setStructuredScript(data.script);
-      renderAuditPanel(data.quality, data.flagged_phrases || []);
-      renderStoryboardView(data.storyboard);
-      goStep(2);
-      showToast("初稿生成与 12 项质检已完成！");
-    }
-
-    function scheduleLiveAudit() {
-      updateLiveWordStats();
-      clearTimeout(auditDebounce);
-      auditDebounce = setTimeout(() => runAudit(false), 380);
-    }
-
-    async function runAudit(autoFix) {
-      const fullText = assembleStructuredScript();
-      if (!fullText.trim()) return;
-      const res = await fetch("/api/audit", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          script_text: fullText,
-          product_name: document.getElementById("productInput").value || "当前创作项目",
-          archetype_id: ACTIVE_ARCH,
-          persona: SELECTED_PERSONA,
-          key_points: document.getElementById("keyPointsInput").value,
-          duration_minutes: SELECTED_DURATION,
-          auto_fix: autoFix
-        })
-      });
-      const data = await res.json();
-      if (autoFix) {
-        setStructuredScript(data.script);
-        showToast(data.applied_fixes.length ? `已自动优化：${data.applied_fixes.join(" · ")}` : "当前文稿已全部达标");
-      }
-      renderAuditPanel(data.quality, data.flagged_phrases || []);
-      renderStoryboardView(data.storyboard);
-    }
-
-    function renderAuditPanel(q, flagged) {
-      LAST_SCORE = q.overall_score;
-      document.getElementById("overallScore").textContent = q.overall_score;
-      document.getElementById("sbStatScore").textContent = `${q.overall_score} 分`;
-
-      const ring = document.getElementById("scoreRing");
-      const isGood = q.overall_score >= 82;
-      ring.className = "score-ring" + (isGood ? "" : " warn");
-
-      document.getElementById("verdictTitle").textContent =
-        q.overall_score >= 90 ? "定稿级品质 · 可直接拍摄" :
-        q.overall_score >= 75 ? "整体达标 · 建议微调细节" : "检出明显 AI 腔或违规项";
-      document.getElementById("verdictSub").textContent =
-        `${q.passed_checks} / ${q.total_checks} 项视听铁律通过`;
-
-      // Inline flagged phrases banner above voiceover editor
-      const banner = document.getElementById("flaggedBanner");
-      if (flagged.length > 0) {
-        banner.className = "flagged-banner show";
-        banner.innerHTML = `<strong style="color:var(--danger);margin-right:4px;">定位到待清理表达：</strong>` +
-          flagged.map(f => `<span class="flag-chip ${f.level}">「${escapeHtml(f.phrase)}」· ${escapeHtml(f.kind)}</span>`).join("");
-      } else {
-        banner.className = "flagged-banner";
-        banner.innerHTML = "";
-      }
-
-      // 5-dim bars
-      document.getElementById("radarBars").innerHTML = Object.entries(q.radar).map(([k, v]) => `
-        <div class="r-row">
-          <span style="color:var(--text-secondary)">${escapeHtml(k)}</span>
-          <div class="r-track"><div class="r-fill" style="width:${v}%;background:${v >= 80 ? 'var(--accent)' : 'var(--warn)'}"></div></div>
-          <strong style="text-align:right">${v}</strong>
-        </div>
-      `).join("");
-
-      // Separate failed checks (prominent) from passed checks (collapsed)
-      const failed = q.checks.filter(c => !c.passed);
-      const passed = q.checks.filter(c => c.passed);
-
-      const issuesBox = document.getElementById("failedIssuesBox");
-      if (failed.length === 0) {
-        issuesBox.innerHTML = `<div class="all-pass-banner">✓ 12 项视听规范与去 AI 味检查全部通过</div>`;
-      } else {
-        issuesBox.innerHTML = failed.map(c => `
-          <div class="issue-item">
-            <strong>⚠ ${escapeHtml(c.name)}未达标</strong>
-            <div style="color:var(--text-secondary)">${escapeHtml(c.detail || "")}</div>
-          </div>
-        `).join("");
-      }
-
-      document.getElementById("passedSummary").textContent = `查看已通过的规范检查 (${passed.length} 项)`;
-      document.getElementById("passedList").innerHTML = passed.map(c => `
-        <div class="passed-item">
-          <span>✓ ${escapeHtml(c.name)}</span>
-          <span style="color:var(--text-muted);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.detail || "")}</span>
-        </div>
-      `).join("");
-    }
-
-    function renderStoryboardView(sb) {
-      if (!sb || !sb.shots) return;
-      LAST_STORYBOARD = sb;
-      const m = sb.metadata;
-      document.getElementById("sbTitleHeading").textContent = `${m.product_name} · 拍摄执行分镜单`;
-      document.getElementById("sbSubHeading").textContent = `创作母体：${m.archetype_title} · 执笔人设：${m.persona}`;
-      document.getElementById("sbStatShots").textContent = `${m.shot_count} 镜`;
-      document.getElementById("sbStatDur").textContent = `${m.total_duration_sec} 秒`;
-      document.getElementById("sbLightingDesc").textContent = m.lighting_setup;
-
-      let cursor = 0;
-      document.getElementById("sbTableBody").innerHTML = sb.shots.map(s => {
-        const start = fmtTime(cursor);
-        cursor += Number(s.duration || 0);
-        const end = fmtTime(cursor);
-        const notes = [s.sound_effects ? `🔊 ${s.sound_effects}` : "", s.lighting ? `💡 关键布光镜` : ""].filter(Boolean).join("<br/>");
-        return `
-          <tr>
-            <td><strong>#${s.shot_number}</strong></td>
-            <td class="timecode">${start} - ${end}<br/>(${s.duration}s)</td>
-            <td><span class="shot-badge">${escapeHtml(s.shot_type)}</span></td>
-            <td style="color:var(--text-secondary)">${escapeHtml(s.visual_description)}</td>
-            <td>
-              <div style="font-weight:500;">${escapeHtml(s.voiceover)}</div>
-              ${s.on_screen_text ? `<span class="huazi-pill">屏幕花字：${escapeHtml(s.on_screen_text)}</span>` : ""}
-            </td>
-            <td style="font-size:12px;color:var(--text-muted)">${notes || "自然同期声"}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function fmtTime(sec) {
-      const s = Math.round(sec);
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
-    }
-
-    async function exportFile(kind) {
-      const fullText = assembleStructuredScript();
-      if (!fullText.trim()) {
-        showToast("文稿为空，请先完成脚本编写");
-        return;
-      }
-      showToast("正在生成专业排版交付文件...");
-      const res = await fetch("/api/export", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          script_text: fullText,
-          product_name: document.getElementById("productInput").value || "赛博瑞项目",
-          archetype_id: ACTIVE_ARCH,
-          persona: SELECTED_PERSONA,
-          key_points: document.getElementById("keyPointsInput").value
-        })
-      });
-      const data = await res.json();
-      window.location.href = kind === "xlsx" ? data.xlsx_url : data.docx_url;
-      showToast(`已触发下载：${kind === "xlsx" ? data.xlsx_filename : data.docx_filename}`);
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    }
-
-    initApp();
-  </script>
+  <script src="/static/app.js?v=2.6"></script>
 </body>
 </html>

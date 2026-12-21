@@ -270,6 +270,115 @@ def audit_and_refine_script(
     }
 
 
+def _split_shot_type(shot_type: str) -> tuple[str, str]:
+    """Split a combined framing/movement string like '特写·推' or '中近景 | 定' into (jingbie, yunjing)."""
+    raw = str(shot_type or "").strip()
+    if not raw:
+        return ("中近景", "定")
+    parts = [p.strip() for p in re.split(r"[·•|｜/]+", raw) if p.strip()]
+    if len(parts) >= 2:
+        return (parts[0], parts[1])
+    ws_parts = [p.strip() for p in raw.split() if p.strip()]
+    if len(ws_parts) >= 2:
+        return (ws_parts[0], ws_parts[1])
+    return (parts[0], "")
+
+
+def normalize_storyboard_for_export(storyboard: dict[str, Any]) -> dict[str, Any]:
+    """Normalize a storyboard dict so both Studio UI keys and 10-column xlsx_formatter keys stay in sync."""
+    meta = dict((storyboard or {}).get("metadata") or {})
+    raw_shots = list((storyboard or {}).get("shots") or [])
+
+    normalized_shots: list[dict[str, Any]] = []
+    total_sec = 0.0
+
+    for idx, raw in enumerate(raw_shots, start=1):
+        shot = dict(raw or {})
+        raw_jb = str(shot.get("jingbie") or "").strip()
+        raw_yj = str(shot.get("yunjing") or "").strip()
+        raw_st = str(shot.get("shot_type") or "").strip()
+
+        if raw_jb or raw_yj:
+            jingbie = raw_jb
+            yunjing = raw_yj
+            shot_type = f"{jingbie}·{yunjing}" if (jingbie and yunjing) else (jingbie or yunjing)
+        elif raw_st:
+            jingbie, yunjing = _split_shot_type(raw_st)
+            shot_type = f"{jingbie}·{yunjing}" if (jingbie and yunjing) else (jingbie or raw_st)
+        else:
+            jingbie, yunjing = "中近景", "定"
+            shot_type = "中近景·定"
+
+        visual = str(
+            shot.get("visual")
+            if shot.get("visual") not in (None, "")
+            else (shot.get("visual_description") or "")
+        ).strip()
+        ai_hook = str(
+            shot.get("ai_hook_prompt")
+            if shot.get("ai_hook_prompt") not in (None, "")
+            else (shot.get("visual_hook") or "")
+        ).strip()
+        huazi = str(
+            shot.get("huazi")
+            if shot.get("huazi") not in (None, "")
+            else (shot.get("on_screen_text") or "")
+        ).strip()
+        audio = str(
+            shot.get("audio")
+            if shot.get("audio") not in (None, "")
+            else (shot.get("sound_effects") or "")
+        ).strip()
+        voiceover = str(shot.get("voiceover") or "").strip()
+        lighting = str(shot.get("lighting") or "").strip()
+        camera_setup = str(shot.get("camera_setup") or "").strip()
+        transition = str(shot.get("transition") or "").strip()
+        notes = str(shot.get("notes") or "").strip()
+
+        raw_dur = shot.get("duration", 3.0)
+        if isinstance(raw_dur, (int, float)):
+            dur_val = round(max(0.5, float(raw_dur)), 1)
+        else:
+            m = re.search(r"\d+(?:\.\d+)?", str(raw_dur))
+            dur_val = round(max(0.5, float(m.group(0))), 1) if m else 3.0
+        total_sec += dur_val
+
+        normalized_shots.append(
+            {
+                "shot_number": idx,
+                "jingbie": jingbie,
+                "yunjing": yunjing,
+                "shot_type": shot_type,
+                "transition": transition,
+                "visual": visual,
+                "visual_description": visual,
+                "ai_hook_prompt": ai_hook,
+                "visual_hook": ai_hook,
+                "voiceover": voiceover,
+                "duration": dur_val,
+                "huazi": huazi,
+                "on_screen_text": huazi,
+                "audio": audio,
+                "sound_effects": audio,
+                "lighting": lighting,
+                "camera_setup": camera_setup,
+                "notes": notes,
+            }
+        )
+
+    total_sec_rounded = round(total_sec, 1)
+    meta["shot_count"] = len(normalized_shots)
+    meta["total_duration_sec"] = total_sec_rounded
+    meta["total_duration"] = f"{int(round(total_sec_rounded))}s"
+    if not meta.get("title"):
+        meta["title"] = meta.get("cover_title") or meta.get("product_name") or "短视频分镜脚本"
+
+    return {
+        "metadata": meta,
+        "shots": normalized_shots,
+    }
+
+
 def synthesize_storyboard_from_script(
     script_text: str,
     product_name: str,
@@ -360,20 +469,23 @@ def synthesize_storyboard_from_script(
             }
         )
 
-    return {
-        "metadata": {
-            "product_name": product_name,
-            "cover_title": cover_title,
-            "archetype": arch.id,
-            "archetype_title": arch.title,
-            "persona": pspec.name,
-            "total_duration_sec": round(total_sec, 1),
-            "shot_count": len(shots),
-            "lighting_setup": lighting_default,
-            "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
-        },
-        "shots": shots,
-    }
+    return normalize_storyboard_for_export(
+        {
+            "metadata": {
+                "product_name": product_name,
+                "cover_title": cover_title,
+                "title": cover_title or product_name,
+                "archetype": arch.id,
+                "archetype_title": arch.title,
+                "persona": pspec.name,
+                "total_duration_sec": round(total_sec, 1),
+                "shot_count": len(shots),
+                "lighting_setup": lighting_default,
+                "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            },
+            "shots": shots,
+        }
+    )
 
 
 def export_deliverable_files(
@@ -383,6 +495,7 @@ def export_deliverable_files(
     persona: str = "",
     key_points: str = "",
     output_dir: Path | None = None,
+    storyboard_override: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Render both formatted Word (.docx) script and 10-column Excel (.xlsx) storyboard."""
     reg = get_pack_registry()
@@ -406,12 +519,32 @@ def export_deliverable_files(
         output_path=docx_path,
     )
 
-    storyboard = synthesize_storyboard_from_script(
-        script_text=script_text,
-        product_name=product_name,
-        archetype_id=arch.id,
-        persona=pspec.name,
-    )
+    if storyboard_override and storyboard_override.get("shots"):
+        override_meta = dict(storyboard_override.get("metadata") or {})
+        override_meta.setdefault("product_name", product_name)
+        override_meta.setdefault("archetype", arch.id)
+        override_meta.setdefault("archetype_title", arch.title)
+        override_meta.setdefault("persona", pspec.name)
+        override_meta.setdefault(
+            "lighting_setup",
+            arch.storyboard_preset.get(
+                "lighting_default",
+                "主灯:右前45°柔光箱 | 辅灯:左侧补光(主辅比3:1) | 色温:5600K",
+            ),
+        )
+        storyboard = normalize_storyboard_for_export(
+            {
+                "metadata": override_meta,
+                "shots": list(storyboard_override.get("shots") or []),
+            }
+        )
+    else:
+        storyboard = synthesize_storyboard_from_script(
+            script_text=script_text,
+            product_name=product_name,
+            archetype_id=arch.id,
+            persona=pspec.name,
+        )
     format_storyboard_to_xlsx(
         storyboard=storyboard,
         product_name=product_name,

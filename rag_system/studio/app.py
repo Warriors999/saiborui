@@ -7,6 +7,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from rag_system import __version__
@@ -22,9 +23,155 @@ from rag_system.engine import (
 from rag_system.packs import get_pack_registry
 from rag_system.retrieval.retriever import Retriever
 from rag_system.storage.vector_store import VectorStore
+from rag_system.topics.topic_daily import SEED_TOPICS
 
 STATIC_DIR = Path(__file__).parent / "static"
 EXPORT_DIR = PROJECT_ROOT / "output" / "studio_exports"
+
+
+def _enrich_seed_topic(topic: dict[str, Any]) -> dict[str, Any]:
+    """Enrich a SEED_TOPICS entry with group, archetype_id, domain_id, category, and 3 starter key_points."""
+    title = str(topic.get("title", "")).strip()
+    source = str(topic.get("source", "")).strip()
+    summary = str(topic.get("summary", "")).strip()
+    combined = f"{title} {source} {summary}"
+
+    # Default classification
+    group = "硬件数码"
+    archetype_id = "review_commercial"
+    domain_id = "tech_digital"
+    category = "keyboard"
+    key_points: list[str] = []
+
+    if any(k in combined for k in ("创业", "财经", "自媒体", "泡沫", "公司")):
+        group = "商业观点"
+        domain_id = "business_finance"
+        if "自媒体" in combined:
+            archetype_id = "story_opinion"
+            category = "startup_review"
+            key_points = [
+                "平台流量见顶后单人创作者的真实变现账本",
+                "高客单垂直内容与泛流量博主的ROI差距",
+                "一个人跑通选题-制作-变现闭环的三个关键动作",
+            ]
+        else:
+            archetype_id = "deep_explainer"
+            category = "business_finance"
+            key_points = [
+                "纯套壳AI产品烧钱获客却留不住复购的账本真相",
+                "算力成本与客户付费意愿之间的剪刀差",
+                "能穿越周期的AI团队都在死磕哪一层行业壁垒",
+            ]
+    elif any(k in combined for k in ("桌面", "生活方式", "二手", "捡漏")):
+        group = "生活方式"
+        domain_id = "consumer_lifestyle"
+        if "桌面" in combined:
+            archetype_id = "story_opinion"
+            category = "lifestyle_goods"
+            key_points = [
+                "从杂乱桌面到顺手工作台的真实花费与踩坑复盘",
+                "理线收纳、灯光色温与显示器高度对久坐效率的影响",
+                "不同预算下最值得先升级的三个桌面核心件",
+            ]
+        else:
+            archetype_id = "tutorial_guide"
+            category = "lifestyle_goods"
+            key_points = [
+                "二手数码验机必查的三项硬指标与暗病排查法",
+                "哪些品类贬值到位闭眼可淘、哪些千万别碰二手",
+                "砍价话术与平台验货交易避坑全流程",
+            ]
+    elif any(k in combined for k in ("DeepSeek", "Agent", "Apple Intelligence", "大模型", "AI社区")):
+        group = "AI与软件"
+        domain_id = "tech_digital"
+        category = "ai_software"
+        if "Agent" in combined:
+            archetype_id = "tutorial_guide"
+            key_points = [
+                "2026年普通人可立刻落地的三类AI Agent高频变现场景",
+                "把重复业务拆成可自动执行工作流的实操步骤",
+                "算清API消耗与人工交付成本，避开伪自动化陷阱",
+            ]
+        elif "Apple Intelligence" in combined:
+            archetype_id = "review_commercial"
+            key_points = [
+                "苹果中文版AI在日常总结、改写与跨App调用上的真实速度",
+                "端侧隐私优势与国产旗舰大模型在中文理解上的直观差距",
+                "现阶段老机型值不值得为了AI功能专门换机",
+            ]
+        else:
+            archetype_id = "deep_explainer"
+            key_points = [
+                "开源模型推理成本断崖式下降对闭源巨头的直接冲击",
+                "长文本逻辑与代码实测表现到底追平了多少",
+                "开发者与中小团队如何第一时间低成本接入新模型",
+            ]
+    else:
+        group = "硬件数码"
+        domain_id = "tech_digital"
+        if "磁轴" in combined or "键盘" in combined:
+            archetype_id = "review_commercial"
+            category = "keyboard"
+            key_points = [
+                "500元与1500元磁轴在急停精度与断触稳定性上的实测差距",
+                "全铝壳体声学填充与网页驱动体验的隐性溢价",
+                "不同FPS玩家预算档位怎么选才不交智商税",
+            ]
+        elif "RTX" in combined or "显卡" in combined:
+            archetype_id = "review_commercial"
+            category = "gpu"
+            key_points = [
+                "2K/4K高画质游戏原生帧率与DLSS插帧真实延迟实测",
+                "满载功耗、散热噪音与每帧价格账单对比40系",
+                "40系老用户和装机党现阶段的理性升级边界",
+            ]
+        elif "鼠标" in combined:
+            archetype_id = "review_commercial"
+            category = "mouse"
+            key_points = [
+                "54g以下轻量化模具重心平衡与抓握/趴握贴合度实测",
+                "微动确认感、涂层抗打油与高回报率下的真实续航",
+                "四款热门卷王横评后的不同手型精准推荐清单",
+            ]
+        elif "显示器" in combined:
+            archetype_id = "tutorial_guide"
+            category = "monitor"
+            key_points = [
+                "OLED像素级控光与Mini-LED高亮HDR在暗室和白天观感对比",
+                "文字彩边、烧屏顾虑与光晕控制等日常办公实测短板",
+                "游戏党与剪辑办公党各自分别该怎么选面板",
+            ]
+        elif "耳机" in combined or "TWS" in combined:
+            archetype_id = "review_commercial"
+            category = "headphone"
+            key_points = [
+                "地铁通勤主动降噪深度与耳压舒适度的长时间佩戴实测",
+                "人声分离度、低延迟游戏模式与户外通话抗风噪对比",
+                "千元档各家旗舰的真实长板与明显劝退点",
+            ]
+        else:
+            archetype_id = "tutorial_guide"
+            category = "keyboard"
+            key_points = [
+                "618前外设与显示器核心品类的历史低价锚点梳理",
+                "哪些新款属于真升级、哪些只是换壳清库存",
+                "按预算优先级排好的蹲点凑单避坑清单",
+            ]
+
+    return {
+        "title": title,
+        "source": source,
+        "summary": summary,
+        "group": group,
+        "archetype_id": archetype_id,
+        "domain_id": domain_id,
+        "category": category,
+        "key_points": key_points,
+    }
+
+
+def _build_enriched_seed_topics() -> list[dict[str, Any]]:
+    return [_enrich_seed_topic(t) for t in SEED_TOPICS]
 
 
 class SearchRequest(BaseModel):
@@ -63,6 +210,7 @@ class ExportRequest(BaseModel):
     archetype_id: str = "review_commercial"
     persona: str = ""
     key_points: str = ""
+    storyboard: dict[str, Any] | None = None
 
 
 def create_studio_app() -> FastAPI:
@@ -71,6 +219,9 @@ def create_studio_app() -> FastAPI:
         description="赛博瑞 v2 本地短视频内容工程工作台",
         version=__version__,
     )
+
+    if STATIC_DIR.exists():
+        app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
@@ -94,6 +245,7 @@ def create_studio_app() -> FastAPI:
             "kb_chunks": store.count(dim=emb.dimension),
             "packs": reg.to_summary_dict(),
             "demo_presets": DEMO_PRESETS,
+            "seed_topics": _build_enriched_seed_topics(),
         }
 
     @app.post("/api/search")
@@ -159,6 +311,7 @@ def create_studio_app() -> FastAPI:
             persona=req.persona,
             key_points=req.key_points,
             output_dir=EXPORT_DIR,
+            storyboard_override=req.storyboard,
         )
         return {
             "docx_filename": exported["docx_filename"],
