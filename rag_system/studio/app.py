@@ -3,14 +3,22 @@
 from __future__ import annotations
 
 from pathlib import Path
+from urllib.parse import quote
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from rag_system import __version__
+from rag_system.connectors import (
+    ConnectorUnavailableError, analyze_telemetry, commit_candidates,
+    get_connectors_status, sync_platform_metrics,
+)
+from rag_system.connectors.service import AnalysisExpiredError, DEMO_SAMPLE
+from rag_system.topics.rules_store import TopicRulesStore
+from rag_system.production import SCHEMA_VERSION, ProductionResult, build_bundle, compile_production
 from rag_system.config import DEEPSEEK_API_KEY, DEEPSEEK_MODEL, PROJECT_ROOT
 from rag_system.embedding.embedder import Embedder
 from rag_system.engine import (
@@ -204,6 +212,30 @@ class AuditRequest(BaseModel):
     auto_fix: bool = False
 
 
+class SyncRequest(BaseModel, extra="forbid"):
+    platform: str
+    video_id: str
+
+
+class AnalyzeRequest(BaseModel, extra="forbid"):
+    metrics: dict[str, Any]
+    storyboard: dict[str, Any] | None = None
+    use_llm: bool = False
+
+
+class CommitRequest(BaseModel, extra="forbid"):
+    analysis_id: str
+    candidate_ids: list[str]
+    category_override: str = ""
+
+
+class ProductionRequest(BaseModel):
+    category: str = ""
+    storyboard: dict[str, Any]
+    aspect_ratio: str = "9:16"
+    filename: str | None = None
+
+
 class ExportRequest(BaseModel):
     script_text: str = Field(..., min_length=1)
     product_name: str = Field(..., min_length=1)
@@ -238,6 +270,8 @@ def create_studio_app() -> FastAPI:
 
         return {
             "version": __version__,
+            "production_schema_version": SCHEMA_VERSION,
+            "studio_version": "3.1.0",
             "llm_configured": bool(DEEPSEEK_API_KEY),
             "llm_model": DEEPSEEK_MODEL,
             "embedding_provider": emb.provider_name,
@@ -301,6 +335,66 @@ def create_studio_app() -> FastAPI:
         )
         res["storyboard"] = storyboard
         return res
+
+    @app.get("/api/connectors")
+    def connectors():
+        return {"connectors": get_connectors_status(), "demo_sample": DEMO_SAMPLE}
+
+    @app.post("/api/telemetry/sync")
+    def telemetry_sync(req: SyncRequest):
+        try:
+            return sync_platform_metrics(req.platform, req.video_id)
+        except ConnectorUnavailableError as exc:
+            raise HTTPException(503, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.post("/api/telemetry/analyze")
+    def telemetry_analyze(req: AnalyzeRequest):
+        try:
+            return analyze_telemetry(req.metrics, storyboard=req.storyboard, use_llm=req.use_llm)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.post("/api/telemetry/commit")
+    def telemetry_commit(req: CommitRequest):
+        try:
+            return commit_candidates(req.analysis_id, req.candidate_ids, category_override=req.category_override)
+        except AnalysisExpiredError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    def compile_request(req: ProductionRequest) -> ProductionResult:
+        try:
+            return compile_production(req.storyboard, aspect_ratio=req.aspect_ratio)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/production/preview")
+    def production_preview(req: ProductionRequest):
+        result = compile_request(req)
+        category = req.category or req.storyboard.get("category") or result.ir.metadata.get("category")
+        try:
+            guidance = TopicRulesStore().get_production_guidance(str(category or ""))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        # Legacy clients compare the entire unscoped preview to the offline compiler.
+        if not guidance and not category and "category" not in req.model_fields_set:
+            return result.model_dump()
+        return {**result.model_dump(), "guidance": guidance}
+
+    @app.post("/api/production/bundle")
+    def production_bundle(req: ProductionRequest) -> StreamingResponse:
+        data = build_bundle(compile_request(req))
+        name = Path(req.filename or "production.zip").name or "production.zip"
+        if not name.lower().endswith(".zip"):
+            name += ".zip"
+        headers = {"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name, safe='')}"}
+        return StreamingResponse(
+            (data[i:i + 65536] for i in range(0, len(data), 65536)),
+            media_type="application/zip", headers=headers,
+        )
 
     @app.post("/api/export")
     def api_export(req: ExportRequest) -> dict[str, Any]:

@@ -263,7 +263,7 @@ def _enforce_huazi_separation(shots: list[dict]) -> list[dict]:
 def _fill_missing_durations(shots: list[dict]) -> list[dict]:
     """Fill missing duration fields with context-aware discrete values."""
     for shot in shots:
-        if shot.get("duration") and shot["duration"].strip():
+        if shot.get("duration") and str(shot["duration"]).strip():
             continue
         act = shot.get("act", "")
         jingbie = shot.get("jingbie", "")

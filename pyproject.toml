@@ -34,6 +34,7 @@ keywords = [
     "storyboard",
 ]
 dependencies = [
+    "pydantic>=2.0.0",
     # Rust-core embedded vector & columnar store (prebuilt binary wheels, zero C++ compilation)
     "lancedb>=0.20.0",
     "numpy>=1.26.0",

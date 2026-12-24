@@ -167,6 +167,45 @@ def create_mcp_server() -> MCPServer:
             ensure_ascii=False,
         )
 
+    @mcp.tool()
+    def compile_production_bundle(
+        storyboard: dict[str, Any], aspect_ratio: str = "9:16", output_dir: str = ""
+    ) -> str:
+        """Compile offline and save a ZIP in studio_exports or a subdirectory."""
+        from pathlib import Path
+        from uuid import uuid4
+
+        from rag_system.config import PROJECT_ROOT
+        from rag_system.production import build_bundle, compile_production
+
+        root = (PROJECT_ROOT / "output" / "studio_exports").resolve()
+        directory = (root / Path(output_dir)).resolve()
+        if not directory.is_relative_to(root):
+            raise ValueError("output_dir must be inside output/studio_exports")
+        result = compile_production(storyboard, aspect_ratio=aspect_ratio)
+        data = build_bundle(result)
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / f"production_{uuid4().hex}.zip"
+        with path.open("xb") as stream:
+            stream.write(data)
+        return json.dumps({"bundle_path": str(path), **result.stats,
+                           "warnings": result.warnings}, ensure_ascii=False)
+
+    @mcp.tool()
+    def analyze_publish_telemetry(
+        metrics: dict[str, Any], storyboard: dict[str, Any] | None = None,
+        use_llm: bool = False, commit: bool = False,
+        accepted_candidate_ids: list[str] | None = None,
+    ) -> str:
+        """Diagnose publishing metrics. Repeat with unchanged input and approved IDs to commit."""
+        from rag_system.connectors import analyze_telemetry, commit_candidates
+
+        result = analyze_telemetry(metrics, storyboard=storyboard, use_llm=use_llm)
+        payload = result.model_dump()
+        if commit:
+            payload["commit"] = commit_candidates(result.analysis_id, accepted_candidate_ids or []).model_dump()
+        return json.dumps(payload, ensure_ascii=False)
+
     return mcp
 
 

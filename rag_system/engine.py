@@ -345,6 +345,8 @@ def normalize_storyboard_for_export(storyboard: dict[str, Any]) -> dict[str, Any
 
         normalized_shots.append(
             {
+                **{key: shot[key] for key in ("shot_id", "asset_type", "target_engine", "continuity_tags")
+                   if key in shot},
                 "shot_number": idx,
                 "jingbie": jingbie,
                 "yunjing": yunjing,

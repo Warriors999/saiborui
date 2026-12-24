@@ -38,7 +38,7 @@
         <div class="brand-copy">
           <div class="brand-top-line">
             <span class="brand-title">SAIBORUI</span>
-            <span class="mono-tag">v3.0</span>
+            <span class="mono-tag">v3.1</span>
           </div>
           <span class="brand-eyebrow">DIRECTOR CONSOLE</span>
         </div>
@@ -158,6 +158,12 @@
       </nav>
 
       <div class="topbar-right">
+        <button type="button" class="btn btn-subtle btn-pill-subtle" id="btnOpenTelemetry" title="发布复盘" aria-label="发布复盘">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18M6 14l5-6 4 4 6-8"/>
+          </svg>
+          <span>发布复盘</span>
+        </button>
         <button type="button" class="btn btn-subtle btn-pill-subtle" id="btnOpenTeleprompter" title="打开全屏提词器试读">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="6 3 20 12 6 21 6 3"></polygon>
@@ -700,6 +706,68 @@
       </div>
     </div>
   </div>
+
+  <dialog id="telemetryModal" aria-labelledby="telemetryTitle">
+    <header class="review-row">
+      <h2 id="telemetryTitle">发布复盘</h2>
+      <form method="dialog"><button class="btn btn-subtle btn-sm">关闭</button></form>
+    </header>
+    <section>
+      <h3>1. 导入或同步发布数据</h3>
+      <div id="connectorStatus" class="review-row"></div>
+      <div class="review-row">
+        <select id="reviewPlatform" aria-label="数据平台">
+          <option value="douyin">抖音</option><option value="youtube">YouTube</option><option value="bilibili">哔哩哔哩</option>
+        </select>
+        <input id="reviewVideo" placeholder="视频 ID" aria-label="视频 ID">
+        <button class="btn btn-subtle btn-sm" id="syncTelemetry">只读同步</button>
+      </div>
+      <div class="review-row">
+        <label class="btn btn-subtle btn-sm" for="reviewFile">导入 JSON</label>
+        <input hidden type="file" accept=".json,application/json" id="reviewFile">
+        <button class="btn btn-subtle btn-sm" id="loadTelemetryDemo">载入实测复盘样例</button>
+      </div>
+      <textarea id="reviewJson" aria-label="发布数据 JSON" spellcheck="false" placeholder='粘贴 JSON，例如 {"title":"新品实测","views":800,"completion_rate":0.21}'></textarea>
+      <div class="review-row">
+        <label><input type="checkbox" id="reviewBoard"> 关联当前项目分镜</label>
+        <label><input type="checkbox" id="reviewLlm"> 用模型补充建议</label>
+        <button class="btn btn-primary btn-sm" id="analyzeTelemetry">开始归因</button>
+      </div>
+    </section>
+    <section>
+      <h3>2. 镜头级归因诊断</h3>
+      <div id="reviewFindings"></div>
+    </section>
+    <section>
+      <h3>3. 勾选采纳沉淀规则</h3>
+      <div id="reviewCandidates"></div>
+      <div class="review-row">
+        <input id="reviewCategory" aria-label="采纳品类" placeholder="指定品类，如 keyboard">
+        <button class="btn btn-primary btn-sm" id="commitTelemetry" disabled>确认采纳</button>
+      </div>
+    </section>
+    <p role="status" id="reviewStatus"></p>
+  </dialog>
+
+  <dialog id="productionDrawer" aria-labelledby="productionTitle">
+    <header>
+      <h2 id="productionTitle">制片指令</h2>
+      <form method="dialog"><button class="btn btn-subtle btn-sm">关闭</button></form>
+    </header>
+    <p id="productionRoute"></p>
+    <pre id="productionSpec"></pre>
+    <h3>SRT 字幕</h3>
+    <pre id="productionCue"></pre>
+    <section id="productionGuidance" hidden>
+      <h3>已沉淀避坑/创作规则</h3>
+      <div id="guidanceCards"></div>
+    </section>
+    <footer>
+      <button class="btn btn-subtle btn-sm" id="copyProduction">复制指令</button>
+      <button class="btn btn-primary btn-sm" id="downloadProduction">下载制片包 (.zip)</button>
+    </footer>
+    <p role="status" id="productionStatus"></p>
+  </dialog>
 
   <!-- Shared Modal / Drawer Backdrop (KB & MCP Status, RAG Methodology) -->
   <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">

@@ -37,6 +37,13 @@ from tests import test_auditor
 from tests import test_parse_docx
 from tests import test_init_wizard
 from tests import test_v2_architecture
+from tests import test_production_ir
+from tests import test_production_compilers
+from tests import test_production_bundle
+from tests import test_connectors
+from tests import test_telemetry
+from tests import test_telemetry_store
+from tests import test_v3_surfaces
 
 MODULES = [
     ("test_config", test_config),
@@ -45,6 +52,13 @@ MODULES = [
     ("test_parse_docx", test_parse_docx),
     ("test_init_wizard", test_init_wizard),
     ("test_v2_architecture", test_v2_architecture),
+    ("test_production_ir", test_production_ir),
+    ("test_production_compilers", test_production_compilers),
+    ("test_production_bundle", test_production_bundle),
+    ("test_connectors", test_connectors),
+    ("test_telemetry", test_telemetry),
+    ("test_telemetry_store", test_telemetry_store),
+    ("test_v3_surfaces", test_v3_surfaces),
 ]
 
 

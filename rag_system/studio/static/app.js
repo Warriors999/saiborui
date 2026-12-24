@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Saiborui Studio v3.0 — Dark Cinematic Director Console Controller
+   Saiborui Studio v3.1 — Dark Cinematic Director Console Controller
    Zero-emoji Precision SVG icons · LocalStorage v2 Auto-Save · Live Guardrail
    Click-to-Locate Violations · Sentence Pacing · Teleprompter · Editable Grid
    ========================================================================== */
@@ -138,6 +138,10 @@
     const dur = Math.max(0.5, Math.round((parseFloat(s.duration) || 3.0) * 10) / 10);
 
     return {
+      shot_id: s.shot_id,
+      asset_type: s.asset_type,
+      target_engine: s.target_engine,
+      continuity_tags: s.continuity_tags ?? [],
       shot_number: idx,
       jingbie: jb,
       yunjing: yj,
@@ -162,6 +166,13 @@
   function normalizeClientStoryboard(sb) {
     if (!sb) return null;
     const shots = (sb.shots || []).map((sh, i) => normalizeClientShot(sh, i + 1));
+    const ids = new Set(shots.map(s => s.shot_id).filter(Boolean));
+    shots.forEach((shot, i) => {
+      if (shot.shot_id) return;
+      let n = i + 1;
+      do { shot.shot_id = "sh_" + String(n++).padStart(4, "0"); } while (ids.has(shot.shot_id));
+      ids.add(shot.shot_id);
+    });
     const totalSec = Math.round(shots.reduce((acc, s) => acc + (Number(s.duration) || 0), 0) * 10) / 10;
     const meta = Object.assign({}, sb.metadata || {}, {
       shot_count: shots.length,
@@ -524,6 +535,7 @@
       $("btnPrimaryAction").addEventListener("click", () => goStep(3));
     } else {
       box.innerHTML = `
+        <button type="button" class="btn btn-subtle btn-sm" id="btnBundle">导出 AI 制片包 (.zip)</button>
         <button type="button" class="btn btn-subtle btn-pill-subtle btn-sm" id="btnExportDocx">
           ${SVG.fileText}
           <span>导出 .docx</span>
@@ -533,6 +545,7 @@
           <span class="btn-icon-orb" aria-hidden="true">${SVG.download}</span>
         </button>
       `;
+      $("btnBundle").addEventListener("click", downloadBundle);
       $("btnExportDocx").addEventListener("click", () => exportDeliverable("docx"));
       $("btnPrimaryAction").addEventListener("click", () => exportDeliverable("xlsx"));
     }
@@ -1204,6 +1217,218 @@
     });
   }
 
+  const routes = {
+    talking_head: ["实拍口播", ["studio_live"]],
+    b_roll_video: ["AI 视频 B-roll", ["seedance", "kling"]],
+    product_closeup: ["产品特写", ["kling", "seedance"]],
+    motion_graphic: ["Vibe Motion 动效", ["vibe_motion"]],
+  };
+  const engines = {studio_live: "Studio", seedance: "Seedance", kling: "Kling", vibe_motion: "Vibe Motion"};
+
+  function productionControls(shot) {
+    const available = routes[shot.asset_type]?.[1] || [];
+    const option = (key, label, selected) =>
+      `<option value="${key}" ${key === selected ? "selected" : ""}>${label}</option>`;
+    return `<div class="production-controls">
+      <select data-field="asset_type" aria-label="镜头资产类型">
+        <option value="">自动匹配</option>
+        ${Object.entries(routes).map(([key, [name]]) => option(key, name, shot.asset_type)).join("")}
+      </select>
+      ${available.length ? `<select data-field="target_engine" aria-label="制片引擎" ${available.length === 1 ? "disabled" : ""}>
+        ${available.map(key => option(key, engines[key], shot.target_engine)).join("")}
+      </select>` : ""}
+      <button type="button" data-op="preview">预览制片指令</button>
+    </div>`;
+  }
+
+
+  async function extractErrorMessage(response, fallback) {
+    try {
+      const {detail} = await response.json();
+      if (typeof detail === "string") return detail.trim() || fallback;
+      if (Array.isArray(detail)) return detail.map(item => {
+        const field = item.loc?.filter(name => name !== "body").join(".");
+        return [field, item.msg].filter(Boolean).join(" ");
+      }).filter(Boolean).join("；") || fallback;
+    } catch { /* A proxy may return HTML or an empty response. */ }
+    return fallback;
+  }
+
+  function bindTelemetry() {
+    const modal = $("telemetryModal"), status = $("reviewStatus"), input = $("reviewJson");
+    const platform = $("reviewPlatform"), category = $("reviewCategory"), board = $("reviewBoard");
+    const commit = $("commitTelemetry"), findings = $("reviewFindings"), choices = $("reviewCandidates");
+    const names = {douyin:"抖音", youtube:"YouTube", bilibili:"哔哩哔哩"};
+    const evidence = {localized_observation:"局部观察", heuristic:"经验判断",
+      video_level_hypothesis:"全片假设", comment_derived_hypothesis:"评论假设", insufficient_evidence:"证据不足"};
+    let sample, analysis, revision = 0, busy = false;
+
+    function reset() {
+      revision++;
+      analysis = null;
+      findings.textContent = "分析后查看证据和对应镜头。";
+      choices.textContent = "仅勾选并确认的真实数据规则会写入指定品类。";
+      commit.disabled = true;
+      status.textContent = "";
+    }
+    function updateCommit() {
+      commit.disabled = busy || !analysis || analysis.is_demo || !category.value.trim()
+        || !choices.querySelector("input:checked");
+    }
+    async function request(url, body) {
+      const res = await fetch(url, body ? {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(body)} : {});
+      if (!res.ok) throw new Error(await extractErrorMessage(res, "复盘请求失败"));
+      return res.json();
+    }
+    async function run(message, task) {
+      if (busy) return;
+      busy = true;
+      const current = revision;
+      status.textContent = message;
+      const controls = modal.querySelectorAll("section button, section input, textarea, select");
+      const enabled = [...controls].filter(el => !el.disabled);
+      enabled.forEach(el => el.disabled = true);
+      try {
+        await task();
+      } catch (error) {
+        if (current === revision) status.textContent = error.message;
+      } finally {
+        enabled.forEach(el => el.disabled = false);
+        busy = false;
+        updateCommit();
+      }
+    }
+    function load(data) {
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("请导入单条 JSON 对象");
+      reset();
+      if (data.platform) platform.value = data.platform;
+      input.value = JSON.stringify(data, null, 2);
+      status.textContent = data.is_demo ? "样例仅供演练，无法写入规则库。" : "请核对数据和分镜后开始归因。";
+    }
+    $("btnOpenTelemetry").onclick = () => {
+      if (busy) return;
+      reset();
+      board.checked = false;
+      board.disabled = !getActiveProject()?.storyboard?.shots?.length;
+      category.value = getActiveProject()?.category || "";
+      modal.showModal();
+      run("正在读取连接状态...", async () => {
+        const data = await request("/api/connectors");
+        sample = data.demo_sample;
+        $("connectorStatus").innerHTML = data.connectors.map(c =>
+          `<span class="mono-pill">${escapeHtml(names[c.platform])} · ${c.available ? "可同步" : "仅 JSON"}</span>`).join("");
+        status.textContent = "留存率和完播率使用 0 到 1 的小数。";
+      });
+    };
+    for (const el of [platform, input, board, $("reviewLlm")]) el.oninput = reset;
+    category.oninput = choices.onchange = updateCommit;
+    $("loadTelemetryDemo").onclick = () => {
+      if (sample) load(sample);
+      else status.textContent = "未获取样例，请重新打开复盘。";
+    };
+    $("reviewFile").onchange = e => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      reset();
+      run("正在导入...", async () => load(JSON.parse((await file.text()).replace(/^\uFEFF/, ""))));
+    };
+    $("reviewVideo").oninput = reset;
+    $("syncTelemetry").onclick = () => {
+      reset();
+      run("正在只读同步...", async () =>
+        load(await request("/api/telemetry/sync", {platform:platform.value, video_id:$("reviewVideo").value.trim()})));
+    };
+    $("analyzeTelemetry").onclick = () => {
+      reset();
+      run("正在分析...", async () => {
+        const metrics = JSON.parse(input.value);
+        if (!metrics || typeof metrics !== "object" || Array.isArray(metrics)) throw new Error("请填写 JSON 对象");
+        metrics.platform = platform.value;
+        const data = await request("/api/telemetry/analyze", {metrics,
+          storyboard:board.checked ? getActiveProject().storyboard : null, use_llm:$("reviewLlm").checked});
+        analysis = data;
+        category.value = data.category || getActiveProject()?.category || "";
+        findings.innerHTML = `<strong>${escapeHtml(data.title)}</strong>` +
+          data.warnings.map(w => `<p>${escapeHtml(w)}</p>`).join("") +
+          (data.findings.map(f => `<article class="review-card">
+            <b>${escapeHtml(f.title)}</b> · ${escapeHtml(evidence[f.evidence_strength])}
+            <p>${escapeHtml(f.detail)} ${escapeHtml(f.matched_shot_ids.join(" · "))}</p></article>`).join("")
+            || "<p>现有指标未触发诊断，请核对留存、完播或评论数据。</p>") +
+          (data.llm_notes ? `<p>${escapeHtml(data.llm_notes)}</p>` : "");
+        choices.innerHTML = data.candidates.map(c => `<label class="review-card">
+          <input type="checkbox" value="${escapeHtml(c.candidate_id)}" ${c.persistable ? "" : "disabled"}>
+          ${escapeHtml(c.description)}</label>`).join("") || "暂无候选规则";
+        status.textContent = data.is_demo ? "演练模式，禁止写入。" : "确认后将保存所选规则。";
+        findings.parentElement.scrollIntoView({block:"nearest"});
+      });
+    };
+    commit.onclick = () => run("正在保存...", async () => {
+      const result = await request("/api/telemetry/commit", {analysis_id:analysis.analysis_id,
+        category_override:category.value.trim(),
+        candidate_ids:[...choices.querySelectorAll("input:checked")].map(el => el.value)});
+      status.textContent = `已写入 ${result.committed_count} 条，重复跳过 ${result.skipped_duplicate_count} 条。`;
+      choices.querySelectorAll("input").forEach(el => el.checked = false);
+    });
+  }
+
+  async function productionRequest(action) {
+    const board = getActiveProject()?.storyboard;
+    if (!board?.shots?.length) throw new Error("请先添加分镜");
+    const response = await fetch("/api/production/" + action, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({storyboard: board, category: getActiveProject()?.category || ""}),
+    });
+    if (!response.ok) throw new Error(await extractErrorMessage(response, "制片失败"));
+    return response;
+  }
+
+  async function downloadBundle() {
+    try {
+      const blob = await (await productionRequest("bundle")).blob();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "production.zip";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    } catch (error) {
+      if ($("productionDrawer").open) $("productionStatus").textContent = error.message;
+      else showToast(error.message);
+    }
+  }
+
+  let previewSequence = 0;
+
+  async function previewProduction(idx) {
+    const drawer = $("productionDrawer");
+    drawer.showModal();
+    $("productionStatus").textContent = "正在编译...";
+    $("productionGuidance").hidden = true;
+    $("copyProduction").disabled = true;
+    for (const id of ["productionSpec", "productionRoute", "productionCue"]) $(id).textContent = "";
+    const request = ++previewSequence;
+    try {
+      const result = await (await productionRequest("preview")).json();
+      if (request !== previewSequence || !drawer.open) return;
+      const shot = result.ir.shots[idx];
+      const instruction = shot.compiled_prompt || shot.motion_spec;
+      $("productionRoute").textContent = `#${idx + 1} · ${routes[shot.asset_type][0]} · ${engines[shot.target_engine]}`;
+      $("productionSpec").textContent = instruction ? JSON.stringify(instruction, null, 2)
+        : [shot.visual, shot.jingbie, shot.yunjing, shot.lighting, shot.notes].filter(Boolean).join("\n") || "实拍口播";
+      const cueIndex = result.ir.shots.slice(0, idx).filter(s => s.voiceover.trim()).length;
+      $("productionCue").textContent = shot.voiceover.trim()
+        ? result.subtitles.split(/\r?\n\r?\n/)[cueIndex] : "本镜无口播";
+      $("guidanceCards").innerHTML = (result.guidance || []).map(rule =>
+        `<article class="review-card"><b>${escapeHtml(rule.rule_name)}</b><p>${escapeHtml(rule.description)}</p></article>`).join("");
+      $("productionGuidance").hidden = !result.guidance?.length;
+      $("copyProduction").disabled = false;
+      $("productionStatus").textContent = "";
+    } catch (error) {
+      if (request === previewSequence) $("productionStatus").textContent = error.message;
+    }
+  }
+
   function renderStoryboardView(sb) {
     const normalized = normalizeClientStoryboard(sb);
     const proj = getActiveProject();
@@ -1266,6 +1491,7 @@
                      data-field="ai_hook_prompt"
                      value="${escapeHtml(s.ai_hook_prompt)}"
                      placeholder="AI视觉钩子 / 切镜锚点..." />
+              ${productionControls(s)}
             </div>
           </td>
           <td>
@@ -1317,7 +1543,11 @@
     if (!proj || !proj.storyboard || !proj.storyboard.shots[idx]) return;
     const shot = proj.storyboard.shots[idx];
 
-    if (field === "duration") {
+    if (field === "asset_type") {
+      shot.asset_type = value || undefined;
+      shot.target_engine = routes[value]?.[1][0];
+      renderStoryboardView(proj.storyboard);
+    } else if (field === "duration") {
       const parsed = Math.max(0.5, Math.round((parseFloat(value) || 0.5) * 10) / 10);
       shot.duration = parsed;
       updateStoryboardSummaryOnly(proj.storyboard);
@@ -1726,10 +1956,10 @@
       <div class="rag-chunk-card">
         <div class="rag-chunk-head">
           <strong>MCP Server 协议就绪 (saiborui-mcp)</strong>
-          <span class="mono-pill">6 Tools</span>
+          <span class="mono-pill">8 Tools</span>
         </div>
         <div class="rag-chunk-body">
-          已注册工具：<code>list_content_packs</code> · <code>search_knowledge</code> · <code>generate_video_script</code> · <code>audit_video_script</code> · <code>export_video_deliverables</code> · <code>record_creator_feedback</code>。可在 Claude Desktop / Cursor 中直接调用本地知识库与质检引擎。
+          已注册工具：<code>list_content_packs</code> · <code>search_knowledge</code> · <code>generate_video_script</code> · <code>audit_video_script</code> · <code>export_video_deliverables</code> · <code>record_creator_feedback</code> · <code>compile_production_bundle</code> · <code>analyze_publish_telemetry</code>。可在 Claude Desktop / Cursor 中直接调用本地知识库与质检引擎。
         </div>
       </div>
     `;
@@ -1759,6 +1989,7 @@
      Event Wiring & Global Keyboard Shortcuts
      ------------------------------------------------------------------------ */
   function bindEvents() {
+    bindTelemetry();
     // Sidebar controls
     $("btnToggleSidebar").addEventListener("click", toggleSidebar);
     $("btnThemeToggle").addEventListener("click", toggleTheme);
@@ -2008,7 +2239,18 @@
       const opBtn = e.target.closest("[data-op]");
       const row = e.target.closest("tr[data-shot-idx]");
       if (!opBtn || !row) return;
+      if (opBtn.dataset.op === "preview") return previewProduction(Number(row.dataset.shotIdx));
       handleShotRowOp(Number(row.dataset.shotIdx), opBtn.dataset.op);
+    });
+
+    $("downloadProduction").addEventListener("click", downloadBundle);
+    $("copyProduction").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("productionSpec").textContent);
+        $("productionStatus").textContent = "已复制指令";
+      } catch {
+        $("productionStatus").textContent = "无法访问剪贴板，请手动复制";
+      }
     });
 
     // Teleprompter controls
