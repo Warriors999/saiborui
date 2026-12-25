@@ -1,5 +1,7 @@
 # V3 开源体验验收 / V3 readiness
 
+> 以下是原 V3 功能预览（86f24f9）的历史验收。最新修复候选的验收见 [手工分镜与价格上下文回归](V3_GUARDRAIL_HOTFIX.md)。
+
 - 源码基线 / code baseline: [d1e4c25](https://github.com/Warriors999/saiborui/commit/d1e4c25bc3594c7391138baae0167d33bb089114), plus the dependency/documentation corrections in this update.
 - 2026-12-25; Linux x86_64, Python 3.12.16, MCP SDK 2.4.1, LanceDB 0.42.1, resvg 0.46.0; clean virtual environment with no API credentials. Studio 3.1.0, production schema 1.0.0, Python package 2.0.0.
 - Fresh installation initially failed because Studio imports requests through the YouTube adapter. Adding the missing core dependency resolved it. The lighting diagram export additionally requires the standalone resvg program and a suitable font; both are documented in README.

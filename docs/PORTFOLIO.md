@@ -14,9 +14,9 @@
 | **混合检索底座** | **Rust 内核 `LanceDB`**（ANN 余弦检索 + `jieba` Okapi BM25 + RRF 倒数秩融合），内置 589 条视听方法论知识切片 | `rag_system/storage/vector_store.py` |
 | **向量推理架构** | 云端 OpenAI 兼容 API / 本地 `FastEmbed`（ONNX + Rust `tokenizers`）/ 零下载特征哈希三态自适应，**0 PyTorch 依赖、0 C++ 编译门槛** | `rag_system/embedding/embedder.py` |
 | **领域规则解耦** | L0 视听口播底座 + L1 四大全行业创作母体 + L2 垂直领域 YAML 挂载（12 套内置人设，零代码扩展新赛道） | `rag_system/packs/` |
-| **确定性质控与评测** | 12 项量化审计关卡；4 个固定低质稿样例的规则得分从基线 **`29.8` 分（0% 达标）** 提升至 **`100.0` 分（4/4 达标）**；并非实时模型对比或普适质量承诺 | `python -m rag_system eval` |
+| **确定性质控与评测** | 12 项量化审计关卡；4 个固定低质稿样例的规则得分从基线 **`28.2` 分（0% 达标）** 提升至 **`100.0` 分（4/4 达标）**；并非实时模型对比或普适质量承诺 | `python -m rag_system eval` |
 | **交互与生态协议** | `FastAPI` 本地可视化工作台 + 兼容 `MCP SDK v2` 的标准 MCP Server + Agent `SKILL.md` | `rag_system/studio/` & `rag_system/mcp_server.py` |
-| **自动化测试覆盖** | **101 / 101 项**单元与端到端集成测试全绿通过 | `python tests/run_all.py` |
+| **自动化测试覆盖** | **111 / 111 项**单元与端到端集成测试全绿通过 | `python tests/run_all.py` |
 
 ---
 
@@ -61,7 +61,7 @@
 ## 四、30 秒现场演示路径（面试 / 技术分享推荐）
 
 ```bash
-# 1. 按 README 安装 Python 依赖及 resvg 后，运行 101 项测试与固定样例离线评测
+# 1. 按 README 安装 Python 依赖及 resvg 后，运行 111 项测试与固定样例离线评测
 py -3.12 tests/run_all.py
 py -3.12 -m rag_system eval
 

@@ -77,10 +77,12 @@ Replace the command with the absolute path to the Python interpreter in your ins
 }
 ```
 
+**Guardrail safety:** auto-fix preserves manually edited storyboards (including order, rows and shot voiceover). Explicit resync asks before replacing manual work. Written prices remain in their original context and are flagged for a human to verify ownership and move the complete qualified price into the appropriate on-screen callout. Stricter price detection and unresolved review flags lower the fixture baseline and guardrail-only scores; no facts are discarded to turn a check green.
+
 ### 3. Run Tests & Reproducible Benchmark
 ```bash
-python tests/run_all.py        # 101/101 in verified zero-key environment with resvg
-python -m rag_system eval      # Fixed fixture: 29.8 -> 57.2 -> 100.0
+python tests/run_all.py        # 111/111 in verified zero-key environment with resvg
+python -m rag_system eval      # Fixed fixture: 28.2 -> 50.0 -> 100.0
 saiborui compile-bundle storyboard.json -o production.zip
 saiborui telemetry --input metrics.json --json
 ```

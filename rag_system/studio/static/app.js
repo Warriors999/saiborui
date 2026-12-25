@@ -49,6 +49,7 @@
     lastLocateCursor: {},
     saveTimer: null,
     auditTimer: null,
+    auditSequence: 0,
     isGenerating: false,
     // Teleprompter runtime state
     tp: {
@@ -505,7 +506,7 @@
         runAudit(false, { preserveStoryboard: Boolean(proj.storyboardDirty) });
       }
     } else if (step === 3) {
-      if (proj && proj.storyboard && proj.storyboard.shots && proj.storyboard.shots.length > 0) {
+      if (proj && proj.storyboard && (proj.storyboardDirty || proj.storyboard.shots?.length)) {
         renderStoryboardView(proj.storyboard);
       } else if (proj && proj.voiceover && proj.voiceover.trim()) {
         runAudit(false, { preserveStoryboard: false });
@@ -942,13 +943,13 @@
       return;
     }
 
-    let snapshotBefore = null;
-    if (autoFix) {
-      snapshotBefore = {
-        beforeScript: fullText,
-        beforeScore: STATE.lastQuality ? STATE.lastQuality.overall_score : (proj.lastScore ?? 0),
-      };
-    }
+    // Only the newest request for the active, unchanged script may update the editor.
+    // Manual edits made while an audit is in flight are protected at response time.
+    const request = ++STATE.auditSequence;
+    const beforeScoreFallback = STATE.lastQuality ? STATE.lastQuality.overall_score : (proj.lastScore ?? 0);
+    const boardAtRequest = JSON.stringify(proj.storyboard);
+    const dirtyAtRequest = Boolean(proj.storyboardDirty);
+    if (autoFix) clearTimeout(STATE.auditTimer);
 
     try {
       const res = await fetch("/api/audit", {
@@ -967,37 +968,60 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
 
-      if (autoFix) {
-        setStructuredScriptToProject(data.script);
-        const beforeScore = data.before_score ?? snapshotBefore?.beforeScore ?? 0;
-        const afterScore = data.quality?.overall_score ?? beforeScore;
-        STATE.lastAutoFixSnapshot = {
-          beforeScript: snapshotBefore.beforeScript,
-          beforeScore,
-          afterScore,
-          appliedFixes: data.applied_fixes || [],
-        };
-        renderAutoFixBanner(STATE.lastAutoFixSnapshot);
-        showToast(
-          data.applied_fixes && data.applied_fixes.length > 0
-            ? `自动修复完成：${beforeScore} -> ${afterScore} 分`
-            : "当前文稿已全部达标，无需替换"
-        );
+      if (request !== STATE.auditSequence || getActiveProject() !== proj ||
+          assembleStructuredScript(proj) !== fullText ||
+          (opts.forceResync && (JSON.stringify(proj.storyboard) !== boardAtRequest ||
+            Boolean(proj.storyboardDirty) !== dirtyAtRequest))) {
+        if (autoFix || opts.forceResync) showToast("编辑内容已变化，本次操作未覆盖当前草稿，请重试");
+        return false;
       }
+
+      const keepBoard = !opts.forceResync && proj.storyboard &&
+        (Boolean(proj.storyboardDirty) || Boolean(opts.preserveStoryboard));
+      const snapshotBefore = autoFix ? {
+        projectId: proj.id,
+        scriptFields: {
+          cover: proj.cover, summary: proj.summary, voiceover: proj.voiceover,
+          huaziChips: [...(proj.huaziChips || [])],
+        },
+        beforeBoard: proj.storyboard ? JSON.parse(JSON.stringify(proj.storyboard)) : null,
+        beforeDirty: Boolean(proj.storyboardDirty),
+        keptManualBoard: Boolean(proj.storyboardDirty && keepBoard),
+      } : null;
+
+      if (autoFix) setStructuredScriptToProject(data.script);
 
       renderAuditPanel(data.quality, data.flagged_phrases || []);
 
-      if (!opts.preserveStoryboard || !proj.storyboard || !proj.storyboard.shots?.length) {
+      if (!keepBoard) {
         proj.storyboard = normalizeClientStoryboard(data.storyboard);
         proj.storyboardDirty = false;
         renderStoryboardView(proj.storyboard);
       }
 
-      scheduleSave();
-    } catch (err) {
       if (autoFix) {
-        showToast(`自动修复失败：${err.message || "请求异常"}`);
+        const beforeScore = data.before_score ?? beforeScoreFallback;
+        const afterScore = data.quality?.overall_score ?? beforeScore;
+        STATE.lastAutoFixSnapshot = {
+          ...snapshotBefore, beforeScore, afterScore,
+          afterScript: assembleStructuredScript(proj),
+          afterBoard: JSON.stringify(proj.storyboard),
+          afterDirty: Boolean(proj.storyboardDirty),
+          appliedFixes: data.applied_fixes || [],
+        };
+        renderAutoFixBanner(STATE.lastAutoFixSnapshot);
+        showToast(snapshotBefore.keptManualBoard
+          ? "文稿修复完成，手工分镜已保留"
+          : `文稿质检完成：${beforeScore} -> ${afterScore} 分`);
       }
+
+      scheduleSave();
+      return true;
+    } catch (err) {
+      if (autoFix || opts.forceResync) {
+        showToast(`操作失败：${err.message || "请求异常"}`);
+      }
+      return false;
     }
   }
 
@@ -1132,6 +1156,7 @@
         <span class="autofix-delta tabular">${snap.beforeScore} -> ${snap.afterScore} (${sign})</span>
       </div>
       <ul class="autofix-list">${items}</ul>
+      ${snap.keptManualBoard ? '<p>已保留手工分镜（含镜头口播、排序、增删）。如需按新稿重新排分镜，请主动同步；同步会替换现有手工分镜。</p>' : ""}
       <button type="button" class="btn-undo-fix" id="btnUndoAutoFix">
         ${SVG.undo}
         <span>撤销本次修复</span>
@@ -1147,13 +1172,36 @@
   }
 
   function undoLastAutoFix() {
-    if (!STATE.lastAutoFixSnapshot) return;
-    const prevScript = STATE.lastAutoFixSnapshot.beforeScript;
+    const snap = STATE.lastAutoFixSnapshot;
+    const proj = getActiveProject();
+    if (!snap || !proj || snap.projectId !== proj.id) return;
+    if (assembleStructuredScript(proj) !== snap.afterScript) {
+      showToast("文稿已有后续编辑，撤销会覆盖新内容；已保留当前草稿");
+      return;
+    }
+    clearTimeout(STATE.auditTimer);
+    ++STATE.auditSequence;
     STATE.lastAutoFixSnapshot = null;
     hideAutoFixBanner();
-    setStructuredScriptToProject(prevScript);
-    runAudit(false, { preserveStoryboard: false });
-    showToast("已撤销本次自动修复，恢复修复前文稿");
+    Object.assign(proj, snap.scriptFields);
+    // If no newer storyboard changes exist, restore the exact pre-fix board.
+    // Otherwise preserve the latest hand edits rather than rolling them back.
+    if (!snap.keptManualBoard && JSON.stringify(proj.storyboard) === snap.afterBoard &&
+        Boolean(proj.storyboardDirty) === snap.afterDirty) {
+      proj.storyboard = snap.beforeBoard;
+      proj.storyboardDirty = snap.beforeDirty;
+    }
+    $("coverInput").value = proj.cover;
+    $("summaryInput").value = proj.summary;
+    $("voBodyInput").value = proj.voiceover;
+    renderHuaziChips();
+    updateCoverCounter();
+    updateVoiceoverTelemetryAndPacing();
+    updateEmptyDraftBanner();
+    renderStoryboardView(proj.storyboard);
+    scheduleSave();
+    runAudit(false, { preserveStoryboard: true });
+    showToast("已撤销本次文稿修复，保留手工分镜");
   }
 
   function locateForCheckName(checkName) {
@@ -1169,7 +1217,7 @@
       "禁用词": "AI八股 / 禁用词",
       "虚假口语检测": "廉价口头禅",
       "电商味": "电商软广腔",
-      "价格检测": "价格应移入花字",
+      "价格检测": "价格归属待人工确认",
     };
     const targetKind = mapKind[checkName];
     const matched = STATE.lastFlagged.find((f) => f.kind === targetKind) || STATE.lastFlagged[0];
@@ -1184,6 +1232,7 @@
      Mode 3: Inline-Editable 10-Field-Backed Production Grid
      ------------------------------------------------------------------------ */
   function renderStoryboardEmpty() {
+    $("sbTableBody").innerHTML = "";
     $("sbEmptyState").classList.remove("hidden");
     $("sbTableCard").classList.add("hidden");
     $("sbStatShots").textContent = "0 镜";
@@ -1651,9 +1700,12 @@
       showToast("当前口播稿为空，无法同步分镜");
       return;
     }
-    proj.storyboardDirty = false;
-    await runAudit(false, { preserveStoryboard: false });
-    showToast("已按当前口播稿重新同步分镜表");
+    if (proj.storyboardDirty && !window.confirm("重新同步将替换现有手工分镜（含编辑、排序及增删）。确定继续？建议先导出备份。")) return;
+    if (await runAudit(false, { forceResync: true })) {
+      STATE.lastAutoFixSnapshot = null;
+      hideAutoFixBanner();
+      showToast("已按当前口播稿重新同步分镜表");
+    }
   }
 
   async function exportDeliverable(kind) {
@@ -1665,6 +1717,10 @@
       return;
     }
 
+    if (kind === "xlsx" && proj.storyboardDirty && !proj.storyboard?.shots?.length) {
+      showToast("手工分镜为空，请先新增镜头或主动重新同步后再导出");
+      return;
+    }
     const sbPayload = proj.storyboard && proj.storyboard.shots?.length
       ? normalizeClientStoryboard(proj.storyboard)
       : null;
@@ -2215,7 +2271,7 @@
     $("btnOpenRagDrawer").addEventListener("click", openRagDrawerModal);
 
     // Inspector Auto-Fix & clickable failed checks
-    $("btnAutoFix").addEventListener("click", () => runAudit(true, { preserveStoryboard: false }));
+    $("btnAutoFix").addEventListener("click", () => runAudit(true));
 
     $("failedIssuesBox").addEventListener("click", (e) => {
       const item = e.target.closest("[data-check-name]");

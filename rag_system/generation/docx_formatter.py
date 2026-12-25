@@ -13,6 +13,7 @@ from pathlib import Path
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor, Emu
 from docx.enum.text import WD_LINE_SPACING
+from rag_system.generation.auditor import PRICE_AMOUNT_RE
 
 
 # ═══ Design System: Swiss Editorial ═══
@@ -93,9 +94,8 @@ def format_script_to_docx(
     run = p.add_run(f"简介：{parsed['brief']}")
     _apply_font(run, SIZE_BRIEF, bold=False, color=COLOR_MUTED)
 
-    # ── Body — post-process: strip prices from voiceover, merge 花字 ──
+    # Keep business facts and attribution exactly as authored; export is formatting, not a price rewrite.
     merged_body = _merge_standalone_huazi(parsed["body"])
-    merged_body = _strip_prices_from_body(merged_body)
 
     for line in merged_body:
         if not line.strip():
@@ -169,7 +169,8 @@ def _parse_llm_output(text: str, product_name: str, persona: str) -> dict:
         else:
             body_lines.append(stripped)
 
-    if body_lines and _is_opening(body_lines[0], persona):
+    if (body_lines and _is_opening(body_lines[0], persona)
+            and not PRICE_AMOUNT_RE.search(body_lines[0])):
         opening = body_lines.pop(0)
 
     return {
@@ -178,29 +179,6 @@ def _parse_llm_output(text: str, product_name: str, persona: str) -> dict:
         "body": body_lines,
         "hashtags": hashtags,
     }
-
-
-def _strip_prices_from_body(body_lines: list[str]) -> list[str]:
-    """Move specific price mentions from voiceover to inline 花字.
-
-    '价格呢？9999元起步' → '价格呢？比同配置便宜了好几百。（花字：9999元起）'
-    """
-    cleaned = []
-    for line in body_lines:
-        # Find price patterns: 199元, 1999元起, 3000出头
-        prices = re.findall(r'\d{2,5}\s*元(?:起|起步|出头|左右)?', line)
-        if prices:
-            for price in prices:
-                line = line.replace(price, "")
-            # Clean up double punctuation and spaces
-            line = re.sub(r'\s+', '', line)
-            line = re.sub(r'[。！？]{2,}', lambda m: m.group(0)[0], line)
-            # Append price as 花字
-            price_str = " / ".join(p.strip() for p in prices)
-            if line.strip():
-                line = f"{line.strip()}（花字：{price_str}）"
-        cleaned.append(line)
-    return cleaned
 
 
 def _merge_standalone_huazi(body_lines: list[str]) -> list[str]:
@@ -238,10 +216,11 @@ def _split_huazi_from_line(line: str) -> tuple[str, str]:
       - "正文句子。（花字：规格）" -> ("正文句子。", "规格")
       - "正文句子" -> ("正文句子", "")
     """
-    match = re.search(r'[（(]花字[：:]\s*(.+?)\s*[）)]', line)
-    if match:
-        huazi = match.group(1).strip()
-        main = line[:match.start()].strip()
+    pattern = re.compile(r'[（(]花字[：:]\s*(.+?)\s*[）)]')
+    matches = list(pattern.finditer(line))
+    if matches:
+        huazi = " | ".join(match.group(1).strip() for match in matches)
+        main = pattern.sub("", line).strip()
         return main, huazi
     return line, ""
 

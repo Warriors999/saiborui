@@ -2,6 +2,9 @@
 
 ## [Unreleased — V3 feature preview]
 
+- Protect manual storyboard edits during script auto-fix/undo; require confirmation for explicit resync; reject stale audit responses and retain newer manual edits.
+- Stop automatic unqualified price relocation. Flag complete yuan amounts for human review while preserving attribution, comparisons and uncertainty; recalculate the fixed-fixture benchmark with the stricter check.
+
 - Added Shot IR normalization and offline production ZIP compilation for video prompts, motion scene specs and SRT subtitles.
 - Added platform JSON import, optional read-only Douyin CLI / YouTube API sync and explicit approval for telemetry-derived rules. Bilibili supports JSON import only.
 - Studio 3.1.0, CLI and MCP share the new V3 capabilities; package version remains 2.0.0 pending a formal release.

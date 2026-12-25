@@ -44,6 +44,7 @@ from tests import test_connectors
 from tests import test_telemetry
 from tests import test_telemetry_store
 from tests import test_v3_surfaces
+from tests import test_price_context
 
 MODULES = [
     ("test_config", test_config),
@@ -59,6 +60,7 @@ MODULES = [
     ("test_telemetry", test_telemetry),
     ("test_telemetry_store", test_telemetry_store),
     ("test_v3_surfaces", test_v3_surfaces),
+    ("test_price_context", test_price_context),
 ]
 
 

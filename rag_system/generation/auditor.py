@@ -30,6 +30,10 @@ from rag_system.generation.glossary import (
 # (Faster than general Chinese speech — Douyin pace is 280-300 chars/min)
 CHARS_PER_SEC = 290 / 60  # ≈ 4.83
 
+# Match the whole written yuan amount, never a trailing substring of 9.99 or 129,999.
+# Detection is a review signal, not a determination of product ownership.
+PRICE_AMOUNT_RE = re.compile(r"(?<![\d.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*元")
+
 
 def _split_sentences(text: str) -> list[str]:
     """Split text into sentences by Chinese/English punctuation."""
@@ -249,7 +253,7 @@ def audit_script(text: str, key_points: str = "", duration_minutes: float = 2.0)
     scores["流水账"] = max(0, 100 - len(found_parade) * 25)
 
     # ── Check 3c: 价格检测（口播禁止具体价格） ──
-    price_pattern = re.findall(r'\d{2,5}\s*元', body)
+    price_pattern = PRICE_AMOUNT_RE.findall(body)
     price_ok = len(price_pattern) == 0
     checks.append({
         "name": "价格检测",
@@ -257,8 +261,8 @@ def audit_script(text: str, key_points: str = "", duration_minutes: float = 2.0)
         "detail": f"发现 {len(price_pattern)} 处具体价格: {price_pattern}" if price_pattern else "口播未提具体价格",
     })
     if price_pattern:
-        warnings.append(f"口播里出现了具体价格: {price_pattern}——价格只能放花字")
-        suggestions.append("把具体价格数字移到花字，口播只说'这个价位''便宜好几百'")
+        warnings.append(f"口播里出现了具体价格: {price_pattern}——保留原金额及归属，待人工核对")
+        suggestions.append("人工确认产品、代际、时间、价格类型等限定条件，再完整移入对应镜头花字；不要只移动数字")
     scores["价格"] = max(0, 100 - len(price_pattern) * 35)
 
     # ── Check 3d: 拉踩检测 ──
