@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased — V3 feature preview]
+
+- Added Shot IR normalization and offline production ZIP compilation for video prompts, motion scene specs and SRT subtitles.
+- Added platform JSON import, optional read-only Douyin CLI / YouTube API sync and explicit approval for telemetry-derived rules. Bilibili supports JSON import only.
+- Studio 3.1.0, CLI and MCP share the new V3 capabilities; package version remains 2.0.0 pending a formal release.
+- Added missing core requests dependency; documented and pinned the resvg CLI requirement in CI for full Excel lighting export.
+- Verified 101 automated tests and zero-key desktop Studio and offline exports on Linux/Python 3.12. See [V3 verification](docs/V3_READINESS.md).
+
 ## [2.0.0] - 2026-12-18
 
 ### Major Architectural Refactor ("One Core, Three Surfaces")

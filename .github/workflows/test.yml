@@ -5,14 +5,27 @@ on:
     branches: [master]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      SAIBORUI_EMBEDDING_PROVIDER: lexical
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: echo 'DEEPSEEK_API_KEY=fake-key-for-ci' > .env
+      - name: Install verified resvg CLI for Excel lighting diagrams
+        run: |
+          mkdir -p "$RUNNER_TEMP/saiborui-tools"
+          cd "$RUNNER_TEMP/saiborui-tools"
+          curl -fsSL https://github.com/linebender/resvg/releases/download/v0.46.0/resvg-linux-x86_64.tar.gz -o resvg.tar.gz
+          echo '2b6298b2f48f6595d7af5fc3f91573b27f6b0eb79d57a36118d10f9b1411a985  resvg.tar.gz' | sha256sum -c -
+          tar -xzf resvg.tar.gz resvg
+          ./resvg --version
+          echo "$RUNNER_TEMP/saiborui-tools" >> "$GITHUB_PATH"
       - run: python tests/run_all.py

@@ -1,5 +1,5 @@
-# Saiborui v2 Core Dependencies (Zero C++ compilation, zero PyTorch bloat)
-# Tip: `uv sync` or `pip install -r requirements.txt` finishes in ~10s
+# Saiborui core dependencies (no PyTorch required).
+# For the full Excel lighting diagram export, install the resvg CLI separately.
 
 # Hybrid Retrieval (Rust-core LanceDB + lexical tokenization)
 lancedb>=0.20.0
@@ -22,6 +22,7 @@ fastapi>=0.120.0
 uvicorn>=0.29.0
 mcp>=1.2.0
 python-dotenv>=1.0.1
+requests>=2.31.0
 tqdm>=4.66.5
 
 # Optional: Offline ONNX + Rust tokenizers embedding (install with: pip install fastembed)

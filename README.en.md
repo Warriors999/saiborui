@@ -1,8 +1,12 @@
-# Saiborui v2 · Agent-Native Short-Video Content Engineering Engine
+# Saiborui · Agent-Native Short-Video Content Engineering Engine
 
-[中文文档](README.md) | **English** | [Technical Portfolio](docs/PORTFOLIO.md) | [Eval Benchmark](benchmarks/LATEST_EVAL_REPORT.md)
+[中文文档](README.md) | **English** | [Technical Portfolio](docs/PORTFOLIO.md) | [Eval Benchmark](benchmarks/LATEST_EVAL_REPORT.md) | [V3 Verification](docs/V3_READINESS.md)
 
-**Saiborui v2** is an open-source **Agent-Native Content Engineering Engine** for short-form video creators and AI teams (TikTok / Douyin / Bilibili / YouTube Shorts / Reels).
+**Community link:** [LINUX DO](https://linux.do/)
+
+> Current master: V3 feature preview (Studio 3.1.0, production schema 1.0.0). The Python package still reports 2.0.0; no new official release tag is implied.
+
+**Saiborui** is an open-source **Agent-Native Content Engineering Engine** for short-form video creators and AI teams (TikTok / Douyin / Bilibili / YouTube Shorts / Reels).
 
 Instead of another thin prompt wrapper, Saiborui pairs a deterministic **Python + Rust-backed Core Engine** with **three ergonomic surfaces**:
 1. **`saiborui studio` (Local Web Workbench)**: FastAPI single-page studio with zero-key Demo Mode, 4 universal video archetypes, live 5-dimension quality radar, and 1-click `.docx` teleprompter + 10-column `.xlsx` shooting storyboard export.
@@ -11,7 +15,7 @@ Instead of another thin prompt wrapper, Saiborui pairs a deterministic **Python 
 
 ---
 
-## Key Highlights in v2.0
+## Core architecture and V3 additions
 
 - **4 Universal Video Archetypes × Pluggable Domain Overlays**:
   - `review_commercial` (Product Reviews & Commercial Conversion)
@@ -27,18 +31,28 @@ Instead of another thin prompt wrapper, Saiborui pairs a deterministic **Python 
 - **Production Office Deliverables**:
   - Renders clean `.docx` scripts and Morandi-styled 10-column A4 landscape `.xlsx` storyboards with 3-point lighting specifications and template column adaptation (`--format-ref`).
 
+- **Production Shot IR:** normalizes shot data and routes live-action, Seedance/Kling video prompts, and Vibe Motion scene specifications. Exports a ZIP containing IR, video prompts, motion scene specs and SRT subtitles; it does not call video models or render a finished video.
+- **Publish telemetry:** imports platform metrics from JSON; Douyin CLI and YouTube API require separate configuration for read-only sync, while Bilibili is JSON-only. Candidates require explicit acceptance to persist; demo data cannot be committed.
+- **Three surfaces:** Studio, CLI, and MCP share the production compiler and telemetry analysis.
+
 ---
 
-## 10-Second Installation
+## Installation and zero-key demo
 
-Requires **Python 3.12+**. Prebuilt binary wheels install in ~10 seconds without C++ compilers:
+Requires **Python 3.12+** and Git. Use a virtual environment. Installation time depends on your network. The full Excel lighting-diagram export requires the separate [resvg CLI](https://github.com/linebender/resvg/releases) and a CJK font (e.g. Noto Sans CJK SC); competitor video shot analysis requires ffmpeg. No PyTorch is required for the core.
 
 ```bash
 git clone https://github.com/Warriors999/saiborui.git
 cd saiborui
-pip install -r requirements.txt
-cp .env.example .env  # Optional: add DeepSeek / OpenAI / SiliconFlow API key
+python -m venv .venv
+source .venv/bin/activate   # macOS / Linux
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e .
 ```
+
+Download the matching prebuilt resvg program from its official releases, extract it, add its directory to PATH, and verify `resvg --version`. The Linux verification used v0.46.0; no Rust toolchain was required.
+
+No API key or .env file is required for the demo. Offline presets and deterministic processing support local search, audit, storyboard, production bundle and telemetry rehearsal, not live LLM generation. For live models or platform sync, configure your own credentials using `.env.example`; the provider may charge for usage.
 
 ---
 
@@ -48,14 +62,15 @@ cp .env.example .env  # Optional: add DeepSeek / OpenAI / SiliconFlow API key
 ```bash
 python -m rag_system studio
 ```
-Opens `http://127.0.0.1:8765` (works out of the box even without an API key via built-in cross-industry presets and deterministic auditing).
+Opens `http://127.0.0.1:8765` (local-only by default; pass `--no-open` to disable launching a browser). Load a preset or a draft, audit/refine it, export Office files with resvg installed, compile a production bundle, or try telemetry rehearsal.
 
 ### 2. Connect to Claude Code / Codex via MCP
+Replace the command with the absolute path to the Python interpreter in your installed virtual environment. Eight tools include production bundle compilation and publish telemetry analysis.
 ```json
 {
   "mcpServers": {
     "saiborui": {
-      "command": "python",
+      "command": "/absolute/path/to/saiborui/.venv/bin/python",
       "args": ["-m", "rag_system", "mcp"]
     }
   }
@@ -64,12 +79,16 @@ Opens `http://127.0.0.1:8765` (works out of the box even without an API key via 
 
 ### 3. Run Tests & Reproducible Benchmark
 ```bash
-python tests/run_all.py        # 66/66 tests passing
-python -m rag_system eval      # Reproduces Raw LLM (29.8) -> Guardrail (55.5) -> Saiborui v2 (100.0)
+python tests/run_all.py        # 101/101 in verified zero-key environment with resvg
+python -m rag_system eval      # Fixed fixture: 29.8 -> 57.2 -> 100.0
+saiborui compile-bundle storyboard.json -o production.zip
+saiborui telemetry --input metrics.json --json
 ```
+
+The benchmark uses four predefined low-quality drafts and offline demo presets, not live model requests. Scores reflect 12 deterministic checks on that fixture set; 100.0 does not mean perfect general-purpose writing or real-world model superiority. See [verification details](docs/V3_READINESS.md).
 
 ---
 
 ## License
 
-Released under the [MIT License](LICENSE).
+The public project source code is released under the [MIT License](LICENSE). Third-party dependencies, assets, model providers and platform services retain their own terms. Feedback and contributions are welcome via GitHub Issues.
